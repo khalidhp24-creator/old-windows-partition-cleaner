@@ -19,19 +19,20 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Khaled Hassan")]
 [assembly: AssemblyProduct("Old Windows Partition Cleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Khaled Hassan (khalid.hp24@gmail.com)")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0-alpha.1")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyInformationalVersion("1.3.1")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace DeleteWin
 {
     static class AppInfo
     {
-        public const string Version = "1.3.0-alpha.1";
-        public const string FileVer = "1.3.0.0";
-        public const string Channel = "Alpha Test Build";
+        public const string Version = "1.3.1";
+        public const string FileVer = "1.3.1.0";
+        public const string Channel = "Stable Release";
         public const string Author = "Khaled Hassan";
         public const string Contact = "khalid.hp24@gmail.com";
+        public const string ProjectUrl = "https://github.com/khalidhp24-creator/old-windows-partition-cleaner";
         public const string Copyright = "Copyright (c) 2026 Khaled Hassan";
         public const string Title = "Old Windows Partition Cleaner v" + Version;
     }
@@ -1048,8 +1049,8 @@ namespace DeleteWin
             });
             titleRow.Controls.Add(new Label
             {
-                Text = "ALPHA TEST BUILD  |  v" + AppInfo.Version, AutoSize = true,
-                BackColor = Color.FromArgb(255, 244, 206), ForeColor = Color.FromArgb(138, 75, 0),
+                Text = "STABLE RELEASE  |  v" + AppInfo.Version, AutoSize = true,
+                BackColor = Color.FromArgb(220, 252, 231), ForeColor = Color.FromArgb(22, 101, 52),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
                 Padding = new Padding(7, 4, 7, 4), Margin = new Padding(0, 4, 0, 0)
             });
@@ -1116,6 +1117,13 @@ namespace DeleteWin
             };
             aboutBtns.Controls.Add(btnOpenLogs);
             aboutBtns.Controls.Add(btnOpenAppDir);
+            var btnGitHub = new Button { Text = "GitHub Project", Width = 140, Height = 28 };
+            btnGitHub.Click += delegate
+            {
+                try { Process.Start(AppInfo.ProjectUrl); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "GitHub Project", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            };
+            aboutBtns.Controls.Add(btnGitHub);
 
             aboutRight.Controls.Add(aboutBtns);
             aboutRight.Controls.Add(metaPanel);

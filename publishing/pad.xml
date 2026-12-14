@@ -34,23 +34,23 @@
   </Company_Info>
   <Program_Info>
     <Program_Name>Old Windows Partition Cleaner</Program_Name>
-    <Program_Version>1.3.0-alpha.1</Program_Version>
+    <Program_Version>1.3.1</Program_Version>
     <Program_Release_Month>12</Program_Release_Month>
-    <Program_Release_Day>14</Program_Release_Day>
+    <Program_Release_Day>15</Program_Release_Day>
     <Program_Release_Year>2026</Program_Release_Year>
     <Program_Cost_Dollars>0</Program_Cost_Dollars>
     <Program_Cost_Other_Code />
     <Program_Cost_Other />
     <Program_Type>Freeware</Program_Type>
-    <Program_Release_Status>Alpha</Program_Release_Status>
+    <Program_Release_Status>New Release</Program_Release_Status>
     <Program_Install_Support>Install and Uninstall</Program_Install_Support>
     <Program_OS_Support>Win10,Win11,Win x64</Program_OS_Support>
     <Program_Language>English</Program_Language>
-    <Program_Change_Info>Initial v1.3.0-alpha.1 public release with Inno Setup installer, custom multi-resolution icon, About tab, Cloud Files &amp; CrossDevice protection, Empty/.INI folder cleaner, and optional CHKDSK /F.</Program_Change_Info>
+    <Program_Change_Info>v1.3.1 stable release with Inno Setup installer, custom multi-resolution icon, About tab with GitHub project link, Cloud Files &amp; CrossDevice protection, Empty/.INI folder cleaner, and optional CHKDSK /F.</Program_Change_Info>
     <Program_System_Requirements>Windows 10 or Windows 11 (64-bit), .NET Framework 4.x, Administrator privileges</Program_System_Requirements>
     <Program_Category_Class>System Utilities::File &amp; Disk Management</Program_Category_Class>
     <File_Info>
-      <File_Size_Bytes>2118974</File_Size_Bytes>
+      <File_Size_Bytes>2119072</File_Size_Bytes>
       <File_Size_K>2069</File_Size_K>
       <File_Size_MB>2.02</File_Size_MB>
     </File_Info>
@@ -86,12 +86,12 @@ Key Features:
       <Application_Info_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner</Application_Info_URL>
       <Application_Order_URL />
       <Application_Screenshot_URL />
-      <Application_Icon_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.0-alpha.1/icon-256.png</Application_Icon_URL>
+      <Application_Icon_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.1/icon-256.png</Application_Icon_URL>
       <Application_XML_File_URL>https://raw.githubusercontent.com/khalidhp24-creator/old-windows-partition-cleaner/main/publishing/pad.xml</Application_XML_File_URL>
     </Application_URLs>
     <Download_URLs>
-      <Primary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.0-alpha.1/OldWinCleaner_Setup_v1.3.0-alpha.1.exe</Primary_Download_URL>
-      <Secondary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.0-alpha.1/OldWinCleaner_Portable_v1.3.0-alpha.1.zip</Secondary_Download_URL>
+      <Primary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.1/OldWinCleaner_Setup_v1.3.1.exe</Primary_Download_URL>
+      <Secondary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.3.1/OldWinCleaner_Portable_v1.3.1.zip</Secondary_Download_URL>
       <Additional_Download_URL_1>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest</Additional_Download_URL_1>
       <Additional_Download_URL_2 />
     </Download_URLs>
