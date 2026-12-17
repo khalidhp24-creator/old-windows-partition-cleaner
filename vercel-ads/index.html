@@ -3,126 +3,297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Old Windows Partition Cleaner — Sponsor &amp; Ad Redirect Hub</title>
+  <title>Old Windows Partition Cleaner v1.4.0 — Free Windows 10/11 Disk Cleanup Utility</title>
+  <meta name="description" content="Safely reclaim gigabytes from an old (non-running) Windows partition without risking your live C: drive or losing Desktop, Documents, Pictures, CrossDevice, or OneDrive files." />
+  <link rel="icon" type="image/png" href="assets/icon.svg" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #070b14;
-      --card: #0f172a;
+      --bg: #060913;
+      --surface: #0d1424;
+      --surface-2: #111b30;
       --border: #1e293b;
       --text: #e2e8f0;
       --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-2: #38bdf8;
+      --blue: #38bdf8;
+      --indigo: #6366f1;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #131b36 0%, var(--bg) 55%);
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(700px 360px at 85% 12%, rgba(99, 102, 241, 0.14), transparent 60%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      padding: 40px 20px;
+      line-height: 1.6;
     }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    h1 { font-size: 1.85rem; margin: 0 0 8px; }
-    p.lead { color: var(--muted); margin: 0 0 28px; }
-    .banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 18px 22px;
-      border-radius: 14px;
-      background: linear-gradient(120deg, #0b1020 0%, #141e3c 55%, #1f1742 100%);
-      border: 1px solid rgba(99, 102, 241, 0.55);
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.65);
-      margin-bottom: 28px;
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(6, 9, 19, 0.88);
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #fff; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a.active, .nav-links a:hover { color: #fff; text-decoration: none; }
+
+    .hero { padding: 50px 0 34px; text-align: center; }
+    .hero-icon { width: 76px; height: 76px; border-radius: 16px; box-shadow: 0 12px 32px rgba(56, 189, 248, 0.25); margin-bottom: 14px; }
+    .version-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600;
+      background: rgba(34, 197, 94, 0.14); color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35); margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      line-height: 1.15; margin: 0 0 14px; color: #fff; letter-spacing: -0.02em;
+    }
+    .hero p { max-width: 720px; margin: 0 auto 20px; color: var(--muted); font-size: 1.06rem; }
+    .bench {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd; padding: 8px 16px; border-radius: 10px;
+      font-size: 0.92rem; margin-bottom: 24px;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none !important; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25); }
+    .btn-secondary { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+    .sub-meta { margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
+
+    .sponsor-wrap { margin: 18px 0 40px; }
+    .sponsor-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 18px 24px; border-radius: 14px;
+      background: linear-gradient(115deg, #0b1020 0%, #141e3c 55%, #1f1742 100%);
+      border: 1px solid rgba(99, 102, 241, 0.6);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.7);
       flex-wrap: wrap;
     }
-    .banner-left { display: flex; align-items: center; gap: 16px; min-width: 260px; flex: 1; }
+    .sponsor-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
     .emblem {
       width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #38bdf8, #4f46e5 70%, #312e81);
-      display: grid; place-items: center; font-weight: 800; font-size: 22px; color: #fff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #4f46e5 70%, #1e1b4b);
+      border: 1.5px solid #7dd3fc;
+      display: grid; place-items: center; font-weight: 800; font-size: 21px; color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); flex-shrink: 0;
     }
-    .pill {
-      display: inline-block;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    .sponsor-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
       padding: 2px 8px; border-radius: 999px;
-      background: rgba(99, 102, 241, 0.22); color: #a5b4fc;
-      border: 1px solid rgba(165, 180, 252, 0.35);
-      margin-bottom: 4px;
+      background: rgba(99, 102, 241, 0.24); color: #c7d2fe;
+      border: 1px solid rgba(165, 180, 252, 0.35); margin-bottom: 4px;
     }
-    .banner-title { font-size: 1.08rem; font-weight: 700; color: #fff; }
-    .banner-sub { font-size: 0.88rem; color: #cbd5e1; }
-    .banner-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .cta {
-      display: inline-block;
-      text-decoration: none;
+    .sponsor-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .sponsor-sub { font-size: 0.88rem; color: #cbd5e1; }
+    .sponsor-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .sponsor-cta {
       background: linear-gradient(90deg, #4f46e5, #0ea5e9);
-      color: #fff; font-weight: 600; font-size: 0.92rem;
-      padding: 10px 18px; border-radius: 8px;
+      color: #fff; padding: 10px 18px; border-radius: 9px;
+      font-weight: 600; font-size: 0.92rem; text-decoration: none !important;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
     }
-    .mini { font-size: 0.78rem; color: #94a3b8; text-decoration: underline; }
+    .sponsor-mini { font-size: 0.78rem; color: #94a3b8; text-decoration: underline; }
+
+    section { padding: 24px 0; }
+    h2 { font-size: 1.55rem; color: #fff; margin: 0 0 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 22px;
-      margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { color: var(--muted); font-weight: 600; }
-    code { background: #1e293b; padding: 2px 7px; border-radius: 5px; color: #7dd3fc; }
-    a { color: #7dd3fc; }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
+    .card p, .card li { color: var(--muted); font-size: 0.92rem; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 6px; }
+    .tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      color: var(--blue); background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 10px;
+    }
+    .safety-ok { color: #86efac; font-weight: 600; }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; }
+
+    .sponsor-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 75, 0.55));
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 14px; padding: 26px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px; margin-top: 24px;
+      font-size: 0.88rem; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Old Windows Partition Cleaner — Sponsor &amp; Ad Redirect Hub</h1>
-    <p class="lead">Zero-tracking 302 redirect service used by the desktop app's static banner and website.</p>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">
+        <img src="assets/icon.svg" alt="App Icon" />
+        <span>Old Windows Partition Cleaner</span>
+      </a>
+      <div class="nav-links">
+        <a class="active" href="/">Home</a>
+        <a href="/sponsor">Sponsor</a>
+        <a href="/about">About</a>
+        <a href="/hub">Redirect Hub</a>
+        <a href="/go/github" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
 
-    <div class="banner">
-      <div class="banner-left">
-        <div class="emblem">A</div>
-        <div>
-          <span class="pill">FEATURED SPONSOR</span>
-          <div class="banner-title">Google Antigravity &mdash; The Agentic AI IDE</div>
-          <div class="banner-sub">Build, plan &amp; ship faster with autonomous multi-agent coding workflows &bull; antigravity.google</div>
+  <main class="container">
+    <section class="hero">
+      <img class="hero-icon" src="assets/icon.svg" alt="Old Windows Partition Cleaner Icon" />
+      <br />
+      <span class="version-pill">Stable Release &bull; v1.4.0 &bull; Windows 10 / 11 (x64)</span>
+      <h1>Clean Old Windows Partitions<br />Without Formatting Your Drive</h1>
+      <p>
+        Reclaim tens or hundreds of gigabytes from an inactive Windows drive (<code>D:</code>, <code>E:</code>, etc.)
+        while automatically keeping your live <code>C:</code> drive safe and preserving Desktop, Documents, Pictures,
+        Downloads, CrossDevice, and OneDrive folders.
+      </p>
+      <div class="bench">
+        Real benchmark: <strong>1,002,586 files &amp; 169,917 folders (113.27 GB)</strong> removed in <strong>07m 56s</strong> using native Win32 privilege cleanup.
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/go/download" target="_blank" rel="noopener">Download Setup Installer (.exe)</a>
+        <a class="btn btn-secondary" href="/go/download" target="_blank" rel="noopener">Portable ZIP &amp; SHA-256</a>
+        <a class="btn btn-secondary" href="/go/github" target="_blank" rel="noopener">View Source on GitHub</a>
+      </div>
+      <div class="sub-meta">100% Free &amp; Open Source (MIT License) &bull; Built on .NET Framework 4.x &bull; No remote ad SDKs</div>
+    </section>
+
+    <div class="sponsor-wrap">
+      <div class="sponsor-banner">
+        <div class="sponsor-left">
+          <div class="emblem" id="sp-emblem">A</div>
+          <div>
+            <span class="sponsor-badge" id="sp-badge">FEATURED SPONSOR</span>
+            <div class="sponsor-title" id="sp-title">Google Antigravity &mdash; The Agentic AI IDE</div>
+            <div class="sponsor-sub" id="sp-sub">Build, plan &amp; ship faster with autonomous multi-agent coding workflows &bull; antigravity.google</div>
+          </div>
+        </div>
+        <div class="sponsor-actions">
+          <a class="sponsor-cta" id="sp-cta" href="/go/banner?src=web" target="_blank" rel="noopener">Try Antigravity &rarr;</a>
+          <a class="sponsor-mini" href="/sponsor">Sponsor this space</a>
         </div>
       </div>
-      <div class="banner-actions">
-        <a class="cta" href="/go/banner?src=hub" rel="noopener">Try Antigravity &rarr;</a>
-        <a class="mini" href="/go/sponsor?src=hub">Sponsor this space</a>
+    </div>
+
+    <section id="features">
+      <h2>4 Focused Tools in One Lightweight Utility</h2>
+      <div class="grid-4">
+        <div class="card">
+          <span class="tag">TAB 1</span>
+          <h3>Old Windows Partition Cleaner</h3>
+          <p>Removes legacy <code>Windows</code>, <code>Program Files</code>, <code>Program Files (x86)</code>, <code>ProgramData</code>, <code>Windows.old</code>, <code>pagefile.sys</code>, and inactive <code>AppData</code> / registry hives while keeping personal &amp; cloud-synced user folders.</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 2</span>
+          <h3>Empty &amp; .INI-Only Folder Cleaner</h3>
+          <p>Walks any chosen drive or directory bottom-up to remove leftover empty folders and directories containing only <code>desktop.ini</code> / <code>.ini</code> metadata.</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 3</span>
+          <h3>Desktop Collector</h3>
+          <p>Scans cluttered Desktop items and moves files into a clean dated collection folder (keeping shortcuts and previous collection folders separate).</p>
+        </div>
+        <div class="card">
+          <span class="tag">TAB 4 &amp; LOGS</span>
+          <h3>CHKDSK /F &amp; Diagnostics</h3>
+          <p>Optional automatic or on-demand <code>chkdsk /F /X</code> verification on secondary drives, plus full, slow-item (&ge; 5s), and grouped error logs.</p>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <strong>Active Redirect Routes</strong>
-      <table>
-        <thead>
-          <tr><th>Route</th><th>Purpose</th><th>Test Link</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>/go/banner</code></td><td>Active full-width app &amp; web banner destination (Antigravity)</td><td><a href="/go/banner?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/antigravity</code></td><td>Direct Google Antigravity redirect</td><td><a href="/go/antigravity?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/sponsor</code></td><td>Sponsor inquiry &amp; media kit section</td><td><a href="/go/sponsor?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/download</code></td><td>Latest GitHub Release installer &amp; portable ZIP</td><td><a href="/go/download?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/config</code></td><td>JSON metadata for the current active campaign</td><td><a href="/config">View JSON &rarr;</a></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <section id="safety">
+      <h2>Safety-First Design</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Protected by Default</h3>
+          <ul>
+            <li><span class="safety-ok">Live System Drive Lock:</span> Cannot select your active Windows drive (<code>C:</code>) or the drive running the executable.</li>
+            <li><span class="safety-ok">Junction &amp; Symlink Safe:</span> Never traverses NTFS junctions (such as old <code>C:\Users\...</code> links) &mdash; only removes the link entry itself.</li>
+            <li><span class="safety-ok">Mandatory Dry-Run &amp; Typed Confirmation:</span> Every deletion requires a Dry-Run preview first and typing <code>DELETE &lt;DRIVE&gt;</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Personal &amp; Synced Data Preserved</h3>
+          <ul>
+            <li>Keeps <code>Desktop</code>, <code>Documents</code>, <code>Pictures</code>, <code>Downloads</code>, <code>Music</code>, <code>Videos</code>, <code>Contacts</code>, and <code>Saved Games</code> in every user profile.</li>
+            <li>Preserves <code>CrossDevice</code>, <code>OneDrive*</code>, <code>Dropbox*</code>, <code>Google Drive*</code>, <code>iCloud*</code>, <code>My Drive</code>, <code>Box</code>, and Windows Cloud Files sync roots.</li>
+            <li>Uses native Win32 <code>\\?\</code> long paths and <code>SeRestorePrivilege</code> instead of slow recursive <code>icacls</code> crawls.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-    <div class="card">
-      <strong>Project &amp; Sponsorship Contact</strong><br />
-      Website: <a href="https://khalidhp24-creator.github.io/old-windows-partition-cleaner/">GitHub Pages</a> &bull;
-      Repo: <a href="https://github.com/khalidhp24-creator/old-windows-partition-cleaner">GitHub</a> &bull;
-      Email: <a href="mailto:khalid.hp24@gmail.com">khalid.hp24@gmail.com</a>
+    <section id="sponsor-cta">
+      <div class="sponsor-card">
+        <h2>Partner &amp; Sponsor Welcome</h2>
+        <p style="color: var(--muted); margin-top: 0;">
+          Want to feature your developer tool, cloud backup service, SSD/enclosure brand, or PC utility in the full-width banner inside
+          <strong>Old Windows Partition Cleaner</strong> and on this website? Preview your banner live and submit a request in under a minute.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
+          <a class="btn btn-primary" href="/sponsor">Open Sponsor Welcome &amp; Request Form &rarr;</a>
+          <a class="btn btn-secondary" href="/about">Learn More (About)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>&copy; 2026 Khaled Hassan &bull; MIT License</div>
+    <div>
+      <a href="/sponsor">Sponsor Request Form</a> &bull;
+      <a href="/about">About</a> &bull;
+      <a href="/hub">Redirect Hub</a> &bull;
+      <a href="mailto:khalid.hp24@gmail.com">khalid.hp24@gmail.com</a>
     </div>
-  </div>
+  </footer>
+
+  <script>
+    fetch("/config")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.activeSponsor) return;
+        var s = d.activeSponsor;
+        if (s.emblem) document.getElementById("sp-emblem").textContent = s.emblem;
+        if (s.badge) document.getElementById("sp-badge").textContent = s.badge;
+        if (s.headline) document.getElementById("sp-title").textContent = s.headline;
+        if (s.subtitle) document.getElementById("sp-sub").textContent = s.subtitle;
+        var cta = document.getElementById("sp-cta");
+        if (s.cta) cta.textContent = s.cta;
+        if (s.color1 && s.color2) {
+          cta.style.background = "linear-gradient(90deg, " + s.color1 + ", " + s.color2 + ")";
+        }
+      })
+      .catch(function () {});
+  </script>
 </body>
 </html>

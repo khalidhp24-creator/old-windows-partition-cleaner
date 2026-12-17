@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirect Hub — Old Windows Partition Cleaner</title>
+  <link rel="icon" type="image/png" href="assets/icon.svg" />
+  <style>
+    :root { color-scheme: dark; --bg: #070b14; --card: #0f172a; --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: radial-gradient(circle at top, #131b36 0%, var(--bg) 55%); color: var(--text); line-height: 1.55; }
+    header { border-bottom: 1px solid var(--border); background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(8px); position: sticky; top: 0; }
+    .nav { max-width: 960px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a.active, .nav-links a:hover { color: #fff; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 34px 20px 50px; }
+    h1 { font-size: 1.85rem; margin: 0 0 8px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--muted); font-weight: 600; }
+    code { background: #1e293b; padding: 2px 7px; border-radius: 5px; color: #7dd3fc; }
+    a { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">
+        <img src="assets/icon.svg" alt="App Icon" />
+        <span>Old Windows Partition Cleaner</span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/sponsor">Sponsor</a>
+        <a href="/about">About</a>
+        <a class="active" href="/hub">Redirect Hub</a>
+        <a href="/go/download" target="_blank" rel="noopener">Download v1.4.0</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <h1>Sponsor &amp; Ad Redirect Hub</h1>
+    <p class="lead">Zero-tracking 302 redirects and live banner configuration API used by the Windows desktop app and landing page.</p>
+
+    <div class="card">
+      <strong>Active Pages, APIs &amp; Redirect Routes</strong>
+      <table>
+        <thead>
+          <tr><th>Route</th><th>Purpose</th><th>Test Link</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Product Landing Page</td><td><a href="/">Open &rarr;</a></td></tr>
+          <tr><td><code>/sponsor</code></td><td>Sponsor Welcome &amp; Request Form</td><td><a href="/sponsor">Open &rarr;</a></td></tr>
+          <tr><td><code>/about</code></td><td>About, 4-Tab Features &amp; Safety Architecture</td><td><a href="/about">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/banner</code></td><td>Active full-width banner redirect (<code>BANNER_URL</code>)</td><td><a href="/go/banner?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/antigravity</code></td><td>Direct Google Antigravity redirect</td><td><a href="/go/antigravity?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/sponsor</code></td><td>Redirect to Sponsor Welcome &amp; Request Form</td><td><a href="/go/sponsor?src=hub">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/about</code></td><td>Redirect to About page</td><td><a href="/go/about?src=hub">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/download</code></td><td>Latest GitHub Release installer &amp; portable ZIP</td><td><a href="/go/download?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/config</code></td><td>JSON metadata driving dynamic web banner fields</td><td><a href="/config">View JSON &rarr;</a></td></tr>
+          <tr><td><code>/api/sponsor-request</code></td><td><code>POST</code> endpoint for sponsor form submissions</td><td><a href="/sponsor">Use Form &rarr;</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

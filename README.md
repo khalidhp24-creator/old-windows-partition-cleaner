@@ -22,9 +22,10 @@ A fast, safe Windows desktop utility for reclaiming disk space from an **old (no
 - **Privilege-Based Cleanup & Detailed Logs:** Uses native Win32 long-path (`\\?\`) APIs with `SeBackupPrivilege` / `SeRestorePrivilege` / `SeTakeOwnershipPrivilege`, plus full, `_slow.log` (`>= 5s`), and `_errors.log` grouped summaries.
 
 ## Download & Project Website
-- **Project Website (GitHub Pages):** https://khalidhp24-creator.github.io/old-windows-partition-cleaner/
+- **Project Website (Vercel):** https://oldwincleaner-ads.vercel.app/
+- **Sponsor Welcome & Request Form:** https://oldwincleaner-ads.vercel.app/sponsor
 - **Latest Release (Setup Wizard `.exe`, Portable `.zip`, `SHA256SUMS.txt`):** https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest
-- **Sponsor & Ad Redirect Hub (Vercel):** https://oldwincleaner-ads.vercel.app
+- **Sponsor & Ad Redirect Hub (Vercel):** https://oldwincleaner-ads.vercel.app/hub
 
 ## System Requirements
 - Windows 10 or Windows 11 (64-bit)

@@ -3,15 +3,18 @@ const ROUTES = {
   antigravity: process.env.ANTIGRAVITY_URL || "https://antigravity.google",
   sponsor:
     process.env.SPONSOR_URL ||
-    "https://khalidhp24-creator.github.io/old-windows-partition-cleaner/#sponsor",
+    "https://oldwincleaner-ads.vercel.app/sponsor",
+  about:
+    process.env.ABOUT_URL ||
+    "https://oldwincleaner-ads.vercel.app/about",
+  hub: "https://oldwincleaner-ads.vercel.app/hub",
   download:
     "https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest",
   github:
     "https://github.com/khalidhp24-creator/old-windows-partition-cleaner",
 };
 
-const FALLBACK =
-  "https://khalidhp24-creator.github.io/old-windows-partition-cleaner/";
+const FALLBACK = "https://oldwincleaner-ads.vercel.app/";
 
 module.exports = (req, res) => {
   const url = new URL(req.url, `https://${req.headers.host || "localhost"}`);

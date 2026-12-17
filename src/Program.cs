@@ -21,21 +21,21 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Khaled Hassan")]
 [assembly: AssemblyProduct("Khalid's Old Windows Partition Cleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Khaled Hassan (khalid.hp24@gmail.com)")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyInformationalVersion("1.4.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyInformationalVersion("1.4.1")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 namespace DeleteWin
 {
     static class AppInfo
     {
-        public const string Version = "1.4.0";
-        public const string FileVer = "1.4.0.0";
+        public const string Version = "1.4.1";
+        public const string FileVer = "1.4.1.0";
         public const string Channel = "Stable Release";
         public const string Author = "Khaled Hassan";
         public const string Contact = "khalid.hp24@gmail.com";
         public const string ProjectUrl = "https://github.com/khalidhp24-creator/old-windows-partition-cleaner";
-        public const string WebsiteUrl = "https://khalidhp24-creator.github.io/old-windows-partition-cleaner/";
+        public const string WebsiteUrl = "https://oldwincleaner-ads.vercel.app/";
         public const string BannerUrl = "https://oldwincleaner-ads.vercel.app/go/banner?src=app&v=" + Version;
         public const string SponsorUrl = "https://oldwincleaner-ads.vercel.app/go/sponsor?src=app&v=" + Version;
         public const string Copyright = "Copyright (c) 2026 Khaled Hassan";
@@ -1379,6 +1379,13 @@ namespace DeleteWin
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Project Website", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             aboutBtns.Controls.Add(btnWebsite);
+            var btnSponsorAbout = new Button { Text = "Sponsor / Partner", Width = 140, Height = 28 };
+            btnSponsorAbout.Click += delegate
+            {
+                try { Process.Start(AppInfo.SponsorUrl); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Sponsor / Partner", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            };
+            aboutBtns.Controls.Add(btnSponsorAbout);
 
             aboutRight.Controls.Add(aboutBtns);
             aboutRight.Controls.Add(metaPanel);

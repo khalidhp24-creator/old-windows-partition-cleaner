@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Old Windows Partition Cleaner v1.4.0</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --card: #0f172a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #86efac;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #131b36 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: #7dd3fc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .nav {
+      max-width: 980px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; color: #fff; font-size: 1rem; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a.active, .nav-links a:hover { color: #fff; text-decoration: none; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 34px 20px 54px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; color: #fff; }
+    p.lead { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+    .bench {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--green);
+      padding: 8px 14px; border-radius: 9px; font-size: 0.92rem; margin-bottom: 24px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 22px; margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; color: #fff; }
+    .card p, .card li { color: var(--muted); font-size: 0.93rem; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 6px; }
+    .tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      color: var(--blue); background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+    }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+      text-decoration: none !important;
+    }
+    .btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; }
+    .btn-sec { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">Old Windows Partition Cleaner</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/sponsor">Sponsor</a>
+        <a class="active" href="/about">About</a>
+        <a href="/hub">Redirect Hub</a>
+        <a href="/go/github" target="_blank" rel="noopener">GitHub</a>
+        <a href="/go/download" target="_blank" rel="noopener">Download v1.4.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>About Old Windows Partition Cleaner v1.4.0</h1>
+    <p class="lead">
+      A free, open-source Windows 10/11 utility designed to safely remove legacy Windows installations from secondary
+      drives without formatting or losing personal and cloud-synced files.
+    </p>
+    <div class="bench">
+      Verified benchmark: <strong>1,002,586 files &amp; 169,917 folders (113.27 GB)</strong> removed in <strong>7m 56s</strong>.
+    </div>
+
+    <div class="grid">
+      <div class="card" style="margin-bottom:0;">
+        <span class="tag">TAB 1</span>
+        <h3>Partition Cleaner</h3>
+        <p>Removes <code>Windows</code>, <code>Program Files</code>, <code>ProgramData</code>, <code>Windows.old</code>, <code>pagefile.sys</code>, and inactive <code>AppData</code> while keeping personal &amp; synced user folders.</p>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <span class="tag">TAB 2</span>
+        <h3>Empty &amp; .INI Cleaner</h3>
+        <p>Recursively scans any folder tree bottom-up and cleans empty folders or directories containing only <code>.ini</code> files.</p>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <span class="tag">TAB 3</span>
+        <h3>Desktop Collector</h3>
+        <p>Organizes cluttered Desktop files into a dated collection folder while leaving shortcuts and past collection folders untouched.</p>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <span class="tag">TAB 4 &amp; CHKDSK</span>
+        <h3>About &amp; CHKDSK /F</h3>
+        <p>Optional post-operation or on-demand <code>chkdsk /F /X</code> verification plus full, slow-item (&ge; 5s), and unique-error logs.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Safety Architecture</h2>
+      <ul>
+        <li><strong>Active System Drive Block:</strong> Live <code>C:</code> and the drive hosting the executable cannot be targeted for partition cleanup.</li>
+        <li><strong>NTFS Junction &amp; Symlink Guard:</strong> Never follows legacy <code>C:\Users\...</code> junctions into your live OS; only removes the link entry itself.</li>
+        <li><strong>Personal &amp; Cloud Files Kept:</strong> Preserves <code>Desktop</code>, <code>Documents</code>, <code>Pictures</code>, <code>Downloads</code>, <code>Music</code>, <code>Videos</code>, <code>Contacts</code>, <code>Saved Games</code>, <code>CrossDevice</code>, <code>OneDrive*</code>, <code>Dropbox*</code>, <code>Google Drive*</code>, and Cloud Files sync roots.</li>
+        <li><strong>Mandatory Dry-Run &amp; Typed Confirmation:</strong> Requires scanning first and typing <code>DELETE &lt;DRIVE&gt;</code> before any permanent deletion runs.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Developer &amp; License</h2>
+      <p>
+        <strong>Developer / Publisher:</strong> Khaled Hassan<br />
+        <strong>Contact / Support:</strong> <a href="mailto:khalid.hp24@gmail.com">khalid.hp24@gmail.com</a><br />
+        <strong>License:</strong> MIT License (100% Free &amp; Open Source)
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/go/download" target="_blank" rel="noopener">Download v1.4.0 Release</a>
+        <a class="btn btn-sec" href="/go/github" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="btn btn-sec" href="/sponsor">Sponsor This Project</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

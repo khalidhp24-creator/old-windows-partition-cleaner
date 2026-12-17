@@ -1,8 +1,8 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.4.0"
+  #define MyAppVersion "1.4.1"
 #endif
 #ifndef MyAppFileVer
-  #define MyAppFileVer "1.4.0.0"
+  #define MyAppFileVer "1.4.1.0"
 #endif
 #ifndef MyAppExeName
   #define MyAppExeName "OldWinCleaner_v" + MyAppVersion + ".exe"
@@ -14,7 +14,7 @@ AppName=Khalid's Old Windows Partition Cleaner
 AppVersion={#MyAppVersion}
 AppVerName=Khalid's Old Windows Partition Cleaner v{#MyAppVersion}
 AppPublisher=Khaled Hassan
-AppPublisherURL=https://github.com/khalidhp24-creator/old-windows-partition-cleaner
+AppPublisherURL=https://oldwincleaner-ads.vercel.app/
 AppSupportURL=https://github.com/khalidhp24-creator/old-windows-partition-cleaner/issues
 AppUpdatesURL=https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases
 AppContact=khalid.hp24@gmail.com

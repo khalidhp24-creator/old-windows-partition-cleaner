@@ -1,6 +1,8 @@
 {
+  "cleanUrls": true,
   "rewrites": [
     { "source": "/go/:slot", "destination": "/api/go?slot=:slot" },
-    { "source": "/config", "destination": "/api/config" }
+    { "source": "/config", "destination": "/api/config" },
+    { "source": "/sponsor-request", "destination": "/api/sponsor-request" }
   ]
 }
