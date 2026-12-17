@@ -1,8 +1,8 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5.0"
+  #define MyAppVersion "1.5.1"
 #endif
 #ifndef MyAppFileVer
-  #define MyAppFileVer "1.5.0.0"
+  #define MyAppFileVer "1.5.1.0"
 #endif
 #ifndef MyAppExeName
   #define MyAppExeName "OldWinCleaner_v" + MyAppVersion + ".exe"

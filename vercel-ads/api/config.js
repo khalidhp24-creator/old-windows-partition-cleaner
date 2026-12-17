@@ -4,7 +4,7 @@ module.exports = (req, res) => {
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
-  const appVersion = process.env.APP_VERSION || "1.5.0";
+  const appVersion = process.env.APP_VERSION || "1.5.1";
   const targetUrl = process.env.BANNER_URL || "https://antigravity.google";
   const sponsorName = process.env.BANNER_SPONSOR || "Google Antigravity";
   const badge = process.env.BANNER_BADGE || "FEATURED SPONSOR";

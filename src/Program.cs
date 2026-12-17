@@ -21,16 +21,16 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Khaled Hassan")]
 [assembly: AssemblyProduct("Khalid's Old Windows Partition Cleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Khaled Hassan (khalid.hp24@gmail.com)")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyInformationalVersion("1.5.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyInformationalVersion("1.5.1")]
+[assembly: AssemblyFileVersion("1.5.1.0")]
 
 namespace DeleteWin
 {
     static class AppInfo
     {
-        public const string Version = "1.5.0";
-        public const string FileVer = "1.5.0.0";
+        public const string Version = "1.5.1";
+        public const string FileVer = "1.5.1.0";
         public const string Channel = "Stable Release";
         public const string Author = "Khaled Hassan";
         public const string Contact = "khalid.hp24@gmail.com";
@@ -2217,7 +2217,7 @@ namespace DeleteWin
 
             var lblAboutDesc = new Label
             {
-                Dock = DockStyle.Top, Height = 44, Padding = new Padding(0, 4, 0, 0),
+                Dock = DockStyle.Top, Height = 58, Padding = new Padding(0, 4, 0, 0), UseMnemonic = false,
                 ForeColor = UiTheme.TextSecondary,
                 Text = "Safely removes Windows, Program Files, ProgramData, system leftovers, and profile caches from an inactive Windows partition while protecting your live system drive and personal/synced folders (Desktop, Documents, Pictures, Downloads, Music, Videos, Contacts, Saved Games, CrossDevice, OneDrive, and cloud sync roots)."
             };
@@ -2477,8 +2477,8 @@ namespace DeleteWin
                 string expected = "DELETE " + di.Root.Substring(0, 1).ToUpperInvariant();
                 string typed = Prompt("Final confirmation",
                     "This PERMANENTLY deletes the listed items on " + di.Root + "\r\n" +
-                    "Personal & synced folders (Desktop, Documents, Pictures, CrossDevice, OneDrive, ...) are kept.\r\n\r\n" +
-                    "Type  " + expected + "  to continue:");
+                    "Personal & synced folders (Desktop, Documents, Pictures, CrossDevice, OneDrive, ...) are kept.",
+                    expected);
                 if (typed == null || typed.Trim() != expected) { lblStatus.Text = "Deletion cancelled."; return; }
             }
 
@@ -2878,10 +2878,15 @@ namespace DeleteWin
         {
             using (var f = new Form())
             {
+                float dpiScale = 1f;
+                using (Graphics g = CreateGraphics()) { dpiScale = Math.Max(1f, g.DpiX / 96f); }
+                int pad = (int)(16 * dpiScale);
+                int contentW = (int)(520 * dpiScale);
+                int btnH = (int)(32 * dpiScale);
+
                 f.Text = "Confirm Folder Move (" + index + " of " + total + ")";
                 f.FormBorderStyle = FormBorderStyle.FixedDialog;
                 f.StartPosition = FormStartPosition.CenterParent;
-                f.ClientSize = new Size(548, 182);
                 f.MaximizeBox = false;
                 f.MinimizeBox = false;
                 f.Font = Font;
@@ -2891,16 +2896,28 @@ namespace DeleteWin
                 string name = Path.GetFileName(folderPath);
                 var lbl = new Label
                 {
-                    Left = 16, Top = 14, Width = 516, Height = 104,
+                    Left = pad, Top = pad, AutoSize = true, UseMnemonic = false,
+                    MaximumSize = new Size(contentW, 0),
                     Text = "Move this Desktop folder into  " + destFolderName + " ?\r\n\r\n" +
                            "Folder: " + name + "\r\n" +
                            "Path:   " + folderPath
                 };
-                var bMove = new PillButton("Move Folder", PillStyle.PrimaryAzure, 102, 32) { Left = 14, Top = 134 };
-                var bMoveAll = new PillButton("Move All", PillStyle.SoftSky, 90, 32) { Left = 122, Top = 134 };
-                var bSkip = new PillButton("Skip Folder", PillStyle.FrostedGray, 98, 32) { Left = 218, Top = 134 };
-                var bSkipAll = new PillButton("Skip All", PillStyle.FrostedGray, 88, 32) { Left = 322, Top = 134 };
-                var bCancel = new PillButton("Cancel", PillStyle.FrostedGray, 96, 32) { Left = 436, Top = 134, DialogResult = DialogResult.Cancel };
+                f.Controls.Add(lbl);
+
+                int btnTop = lbl.Bottom + (int)(18 * dpiScale);
+                int wMove = (int)(104 * dpiScale);
+                int wMoveAll = (int)(92 * dpiScale);
+                int wSkip = (int)(100 * dpiScale);
+                int wSkipAll = (int)(90 * dpiScale);
+                int wCancel = (int)(96 * dpiScale);
+                int gap = (int)(8 * dpiScale);
+
+                var bMove = new PillButton("Move Folder", PillStyle.PrimaryAzure, wMove, btnH) { Left = pad, Top = btnTop };
+                var bMoveAll = new PillButton("Move All", PillStyle.SoftSky, wMoveAll, btnH) { Left = bMove.Right + gap, Top = btnTop };
+                var bSkip = new PillButton("Skip Folder", PillStyle.FrostedGray, wSkip, btnH) { Left = bMoveAll.Right + gap, Top = btnTop };
+                var bSkipAll = new PillButton("Skip All", PillStyle.FrostedGray, wSkipAll, btnH) { Left = bSkip.Right + gap, Top = btnTop };
+                int dialogW = Math.Max(pad * 2 + contentW, bSkipAll.Right + gap + wCancel + pad);
+                var bCancel = new PillButton("Cancel", PillStyle.FrostedGray, wCancel, btnH) { Left = dialogW - pad - wCancel, Top = btnTop, DialogResult = DialogResult.Cancel };
 
                 FolderChoice choice = FolderChoice.Cancel;
                 bMove.Click += delegate { choice = FolderChoice.MoveOne; f.DialogResult = DialogResult.OK; };
@@ -2908,7 +2925,8 @@ namespace DeleteWin
                 bSkip.Click += delegate { choice = FolderChoice.SkipOne; f.DialogResult = DialogResult.OK; };
                 bSkipAll.Click += delegate { choice = FolderChoice.SkipAll; f.DialogResult = DialogResult.OK; };
 
-                f.Controls.AddRange(new Control[] { lbl, bMove, bMoveAll, bSkip, bSkipAll, bCancel });
+                f.Controls.AddRange(new Control[] { bMove, bMoveAll, bSkip, bSkipAll, bCancel });
+                f.ClientSize = new Size(dialogW, bMove.Bottom + pad);
                 f.AcceptButton = bMove;
                 f.CancelButton = bCancel;
                 return f.ShowDialog(this) == DialogResult.OK ? choice : FolderChoice.Cancel;
@@ -3227,19 +3245,78 @@ namespace DeleteWin
             return v.ToString("0.##") + " " + u[i];
         }
 
-        string Prompt(string title, string text)
+        string Prompt(string title, string text, string expectedPhrase)
         {
             using (var f = new Form())
             {
-                f.Text = title; f.FormBorderStyle = FormBorderStyle.FixedDialog; f.StartPosition = FormStartPosition.CenterParent;
-                f.ClientSize = new Size(456, 182); f.MaximizeBox = false; f.MinimizeBox = false; f.Font = Font;
-                f.BackColor = UiTheme.BgMid; f.ForeColor = UiTheme.TextPrimary;
-                var l = new Label { Text = text, Left = 14, Top = 14, Width = 428, Height = 82 };
-                var t = new TextBox { Left = 14, Top = 100, Width = 428, BackColor = Color.White };
-                var ok = new PillButton("Delete", PillStyle.DangerCoral, 92, 32) { Left = 250, Top = 136, DialogResult = DialogResult.OK };
-                var cancel = new PillButton("Cancel", PillStyle.FrostedGray, 92, 32) { Left = 350, Top = 136, DialogResult = DialogResult.Cancel };
-                f.Controls.AddRange(new Control[] { l, t, ok, cancel });
-                f.AcceptButton = ok; f.CancelButton = cancel;
+                float dpiScale = 1f;
+                using (Graphics g = CreateGraphics()) { dpiScale = Math.Max(1f, g.DpiX / 96f); }
+                int pad = (int)(16 * dpiScale);
+                int contentW = (int)(440 * dpiScale);
+
+                f.Text = title;
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.MaximizeBox = false;
+                f.MinimizeBox = false;
+                f.Font = Font;
+                f.BackColor = UiTheme.BgMid;
+                f.ForeColor = UiTheme.TextPrimary;
+
+                var l = new Label
+                {
+                    Text = text, Left = pad, Top = pad,
+                    AutoSize = true, UseMnemonic = false,
+                    MaximumSize = new Size(contentW, 0)
+                };
+                f.Controls.Add(l);
+
+                var phraseBox = new Panel
+                {
+                    Left = pad, Top = l.Bottom + (int)(12 * dpiScale),
+                    Width = contentW, BackColor = Color.FromArgb(254, 226, 226),
+                    Padding = new Padding((int)(10 * dpiScale), (int)(7 * dpiScale), (int)(10 * dpiScale), (int)(7 * dpiScale))
+                };
+                var phraseLbl = new Label
+                {
+                    Left = (int)(10 * dpiScale), Top = (int)(7 * dpiScale),
+                    AutoSize = true, UseMnemonic = false,
+                    MaximumSize = new Size(contentW - (int)(20 * dpiScale), 0),
+                    Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(185, 28, 28),
+                    Text = "Type   " + expectedPhrase + "   below to continue:"
+                };
+                phraseBox.Controls.Add(phraseLbl);
+                phraseBox.Height = phraseLbl.Bottom + (int)(8 * dpiScale);
+                f.Controls.Add(phraseBox);
+
+                var t = new TextBox
+                {
+                    Left = pad, Top = phraseBox.Bottom + (int)(10 * dpiScale),
+                    Width = contentW, BackColor = Color.White,
+                    Font = new Font("Consolas", 10.5f, FontStyle.Bold)
+                };
+                f.Controls.Add(t);
+
+                int btnW = (int)(98 * dpiScale);
+                int btnH = (int)(34 * dpiScale);
+                int btnGap = (int)(10 * dpiScale);
+                int btnTop = t.Bottom + (int)(14 * dpiScale);
+                var cancel = new PillButton("Cancel", PillStyle.FrostedGray, btnW, btnH)
+                {
+                    Left = pad + contentW - btnW, Top = btnTop, DialogResult = DialogResult.Cancel
+                };
+                var ok = new PillButton("Delete", PillStyle.DangerCoral, btnW, btnH)
+                {
+                    Left = cancel.Left - btnGap - btnW, Top = btnTop, DialogResult = DialogResult.OK
+                };
+                f.Controls.Add(ok);
+                f.Controls.Add(cancel);
+
+                f.ClientSize = new Size(pad * 2 + contentW, ok.Bottom + pad);
+                f.AcceptButton = ok;
+                f.CancelButton = cancel;
+                f.Shown += delegate { t.Focus(); };
                 return f.ShowDialog(this) == DialogResult.OK ? t.Text : null;
             }
         }
