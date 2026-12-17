@@ -1,8 +1,8 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.3.1"
+  #define MyAppVersion "1.4.0"
 #endif
 #ifndef MyAppFileVer
-  #define MyAppFileVer "1.3.1.0"
+  #define MyAppFileVer "1.4.0.0"
 #endif
 #ifndef MyAppExeName
   #define MyAppExeName "OldWinCleaner_v" + MyAppVersion + ".exe"
@@ -10,9 +10,9 @@
 
 [Setup]
 AppId={{8D6B9E1A-5B3C-4C29-9A1E-4F2C0D8E9A71}
-AppName=Old Windows Partition Cleaner
+AppName=Khalid's Old Windows Partition Cleaner
 AppVersion={#MyAppVersion}
-AppVerName=Old Windows Partition Cleaner v{#MyAppVersion}
+AppVerName=Khalid's Old Windows Partition Cleaner v{#MyAppVersion}
 AppPublisher=Khaled Hassan
 AppPublisherURL=https://github.com/khalidhp24-creator/old-windows-partition-cleaner
 AppSupportURL=https://github.com/khalidhp24-creator/old-windows-partition-cleaner/issues
@@ -21,7 +21,7 @@ AppContact=khalid.hp24@gmail.com
 AppCopyright=Copyright (c) 2026 Khaled Hassan
 VersionInfoVersion={#MyAppFileVer}
 VersionInfoCompany=Khaled Hassan
-VersionInfoProductName=Old Windows Partition Cleaner
+VersionInfoProductName=Khalid's Old Windows Partition Cleaner
 VersionInfoProductTextVersion={#MyAppVersion}
 #if VER >= EncodeVer(6,3,0)
 ArchitecturesAllowed=x64compatible

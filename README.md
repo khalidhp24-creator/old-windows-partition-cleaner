@@ -8,8 +8,10 @@ A fast, safe Windows desktop utility for reclaiming disk space from an **old (no
   - Automatically **keeps** personal and synced folders in every user profile: `Desktop`, `Documents`, `Pictures`, `Downloads`, `Music`, `Videos`, `Contacts`, `Saved Games`, `CrossDevice`, `OneDrive*`, `Dropbox*`, `Google Drive*`, `iCloud*`, `My Drive`, `Box`, and any folder carrying a Windows Cloud Files sync-root tag.
 - **Tab 2 — Empty & `.INI`-Only Folder Cleaner:**
   - Recursively scans any chosen drive or folder for directories that are empty or contain only `.ini` files (`desktop.ini`, etc.) after cleanup.
-- **Tab 3 — About & Diagnostics:**
-  - Quick access to version metadata, developer support contact, and log directories.
+- **Tab 3 — Desktop Collector & Tab 4 — About:**
+  - Organizes Desktop clutter into a dated collection folder while preserving shortcuts, plus quick access to version metadata, developer support contact, project website, and log directories.
+- **Full-Width Static Sponsor Banner (`v1.4.0`):**
+  - Clean, zero-SDK, zero-network-on-startup bottom sponsor bar featuring **Google Antigravity**, routed via our [Vercel Sponsor & Ad Redirect Hub](https://oldwincleaner-ads.vercel.app) (`vercel-ads/`).
 - **Optional Post-Clean `CHKDSK /F`:**
   - Runs `chkdsk <drive>: /F /X` after cleanup or on demand for secondary partitions.
 
@@ -19,9 +21,10 @@ A fast, safe Windows desktop utility for reclaiming disk space from an **old (no
 - **Mandatory Dry-Run & Typed Confirmation:** Requires a dry-run scan first and typing `DELETE <DRIVE>` before any permanent deletion starts.
 - **Privilege-Based Cleanup & Detailed Logs:** Uses native Win32 long-path (`\\?\`) APIs with `SeBackupPrivilege` / `SeRestorePrivilege` / `SeTakeOwnershipPrivilege`, plus full, `_slow.log` (`>= 5s`), and `_errors.log` grouped summaries.
 
-## Download
-Download the latest **Setup Wizard (`.exe`)**, **Portable ZIP (`.zip`)**, and **`SHA256SUMS.txt`** from:
-- **[Latest GitHub Release](https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest)**
+## Download & Project Website
+- **Project Website (GitHub Pages):** https://khalidhp24-creator.github.io/old-windows-partition-cleaner/
+- **Latest Release (Setup Wizard `.exe`, Portable `.zip`, `SHA256SUMS.txt`):** https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest
+- **Sponsor & Ad Redirect Hub (Vercel):** https://oldwincleaner-ads.vercel.app
 
 ## System Requirements
 - Windows 10 or Windows 11 (64-bit)

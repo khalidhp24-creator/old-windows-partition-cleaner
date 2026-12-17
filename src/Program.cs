@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -14,27 +16,30 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Old Windows Partition Cleaner")]
+[assembly: AssemblyTitle("Khalid's Old Windows Partition Cleaner")]
 [assembly: AssemblyDescription("Safely deletes Windows, Program Files, ProgramData, and profile junk from an old Windows partition while keeping personal and synced user files.")]
 [assembly: AssemblyCompany("Khaled Hassan")]
-[assembly: AssemblyProduct("Old Windows Partition Cleaner")]
+[assembly: AssemblyProduct("Khalid's Old Windows Partition Cleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Khaled Hassan (khalid.hp24@gmail.com)")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyInformationalVersion("1.3.1")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace DeleteWin
 {
     static class AppInfo
     {
-        public const string Version = "1.3.1";
-        public const string FileVer = "1.3.1.0";
+        public const string Version = "1.4.0";
+        public const string FileVer = "1.4.0.0";
         public const string Channel = "Stable Release";
         public const string Author = "Khaled Hassan";
         public const string Contact = "khalid.hp24@gmail.com";
         public const string ProjectUrl = "https://github.com/khalidhp24-creator/old-windows-partition-cleaner";
+        public const string WebsiteUrl = "https://khalidhp24-creator.github.io/old-windows-partition-cleaner/";
+        public const string BannerUrl = "https://oldwincleaner-ads.vercel.app/go/banner?src=app&v=" + Version;
+        public const string SponsorUrl = "https://oldwincleaner-ads.vercel.app/go/sponsor?src=app&v=" + Version;
         public const string Copyright = "Copyright (c) 2026 Khaled Hassan";
-        public const string Title = "Old Windows Partition Cleaner v" + Version;
+        public const string Title = "Khalid's Old Windows Partition Cleaner v" + Version;
     }
 
     // ---------------------------------------------------------------- Rules
@@ -73,6 +78,55 @@ namespace DeleteWin
             foreach (string p in KeepProfilePrefixes)
                 if (name.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return true;
             return false;
+        }
+
+        // ---- Desktop Collector rules
+        public const string DesktopCollectionPrefix = "_Desktop_Collected_";
+
+        public static readonly string[] ShortcutExtensions = {
+            ".lnk", ".url", ".website", ".appref-ms", ".pif"
+        };
+
+        public static bool IsDesktopShortcut(string fileName)
+        {
+            foreach (string ext in ShortcutExtensions)
+                if (fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        public static bool IsDesktopSystemFile(string fileName)
+        {
+            return string.Equals(fileName, "desktop.ini", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(fileName, "thumbs.db", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsPastDesktopCollectionFolder(string dirName)
+        {
+            if (string.IsNullOrEmpty(dirName)) return false;
+            if (!dirName.StartsWith(DesktopCollectionPrefix, StringComparison.OrdinalIgnoreCase)) return false;
+            int pLen = DesktopCollectionPrefix.Length;
+            if (dirName.Length < pLen + 10) return false;
+            string d = dirName.Substring(pLen, 10);
+            for (int i = 0; i < 10; i++)
+            {
+                if (i == 4 || i == 7) { if (d[i] != '-') return false; }
+                else if (!char.IsDigit(d[i])) return false;
+            }
+            return dirName.Length == pLen + 10 || dirName[pLen + 10] == '_';
+        }
+
+        public static string GetNextCollectionFolderName(string desktopDir, DateTime today)
+        {
+            string baseName = DesktopCollectionPrefix + today.ToString("yyyy-MM-dd");
+            string p = Path.Combine(desktopDir, baseName);
+            if (!Directory.Exists(p) && !File.Exists(p)) return baseName;
+            for (int n = 2; n < 10000; n++)
+            {
+                string cand = baseName + "_" + n;
+                string cp = Path.Combine(desktopDir, cand);
+                if (!Directory.Exists(cp) && !File.Exists(cp)) return cand;
+            }
+            return baseName + "_" + today.ToString("HHmmss");
         }
     }
 
@@ -114,6 +168,8 @@ namespace DeleteWin
         public static extern bool SetFileAttributesW(string path, uint attrs);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern uint GetFileAttributesW(string path);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern bool MoveFileW(string existingPath, string newPath);
 
         // ---- privilege-based delete / ACL override (no icacls, no full-tree walks)
         const uint DELETE = 0x00010000, FILE_WRITE_ATTRIBUTES = 0x0100, WRITE_DAC = 0x00040000, WRITE_OWNER = 0x00080000;
@@ -283,6 +339,13 @@ namespace DeleteWin
         public string Path;
         public int IniCount;
         public long IniBytes;
+    }
+
+    class DesktopItem
+    {
+        public string FullPath, Name, SkipReason;
+        public bool IsDirectory;
+        public long Bytes;
     }
 
     // ---------------------------------------------------------------- Engine
@@ -665,6 +728,116 @@ namespace DeleteWin
             return code;
         }
 
+        public static void ScanDesktop(string desktopDir, out List<DesktopItem> toCollect, out List<DesktopItem> toSkip)
+        {
+            toCollect = new List<DesktopItem>();
+            toSkip = new List<DesktopItem>();
+            foreach (var fd in List(desktopDir))
+            {
+                string full = Path.Combine(desktopDir, fd.cFileName);
+                bool isDir = (fd.dwFileAttributes & Native.FILE_ATTRIBUTE_DIRECTORY) != 0;
+                bool isLink = Native.IsLink(fd.dwFileAttributes, fd.dwReserved0);
+                if (isDir)
+                {
+                    if (isLink)
+                        toSkip.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, IsDirectory = true, SkipReason = "LINK/JUNCTION" });
+                    else if (Rules.IsPastDesktopCollectionFolder(fd.cFileName))
+                        toSkip.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, IsDirectory = true, SkipReason = "PAST COLLECTION" });
+                    else
+                        toCollect.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, IsDirectory = true });
+                }
+                else
+                {
+                    long bytes = ((long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+                    if (Rules.IsDesktopSystemFile(fd.cFileName))
+                        toSkip.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, Bytes = bytes, SkipReason = "SYSTEM" });
+                    else if (Rules.IsDesktopShortcut(fd.cFileName))
+                        toSkip.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, Bytes = bytes, SkipReason = "SHORTCUT" });
+                    else if (isLink)
+                        toSkip.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, Bytes = bytes, SkipReason = "SYMLINK" });
+                    else
+                        toCollect.Add(new DesktopItem { FullPath = full, Name = fd.cFileName, Bytes = bytes });
+                }
+            }
+            toCollect.Sort(delegate(DesktopItem a, DesktopItem b)
+            {
+                int cmp = a.IsDirectory.CompareTo(b.IsDirectory); // files first, then folders
+                return cmp != 0 ? cmp : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            });
+            toSkip.Sort(delegate(DesktopItem a, DesktopItem b)
+            {
+                int cmp = string.Compare(a.SkipReason, b.SkipReason, StringComparison.Ordinal);
+                return cmp != 0 ? cmp : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            });
+        }
+
+        static string GetUniqueDestPath(string destFolder, string name, bool isDir)
+        {
+            string dest = Path.Combine(destFolder, name);
+            if (!File.Exists(dest) && !Directory.Exists(dest)) return dest;
+            string stem = isDir ? name : Path.GetFileNameWithoutExtension(name);
+            string ext = isDir ? "" : Path.GetExtension(name);
+            for (int i = 2; i < 10000; i++)
+            {
+                string cand = Path.Combine(destFolder, stem + " (" + i + ")" + ext);
+                if (!File.Exists(cand) && !Directory.Exists(cand)) return cand;
+            }
+            return Path.Combine(destFolder, stem + "_" + DateTime.Now.ToString("HHmmssfff") + ext);
+        }
+
+        public Stats RunDesktopCollect(string desktopDir, string destFolderPath, List<DesktopItem> approvedItems, List<DesktopItem> skippedItems)
+        {
+            DateTime batchStart = DateTime.Now;
+            string hdr = "==== BATCH START  " + batchStart.ToString("yyyy-MM-dd HH:mm:ss") + "  (Desktop Collect -> " + destFolderPath + ")";
+            Log(hdr);
+            if (SlowLog != null) SlowLog(hdr);
+
+            if (skippedItems != null)
+            {
+                foreach (var sk in skippedItems)
+                    Log("[SKIP] " + sk.Name + (sk.IsDirectory ? "\\" : "") + "  (" + sk.SkipReason + ")");
+            }
+
+            if (approvedItems == null || approvedItems.Count == 0)
+            {
+                Log("Nothing selected to move; destination folder was not created.");
+            }
+            else
+            {
+                Directory.CreateDirectory(destFolderPath);
+                foreach (var item in approvedItems)
+                {
+                    if (Cancel) break;
+                    string destPath = GetUniqueDestPath(destFolderPath, item.Name, item.IsDirectory);
+                    var it = item;
+                    TimeIt(item.IsDirectory ? "FOLDER" : "FILE", item.FullPath, delegate
+                    {
+                        if (Native.MoveFileW(Native.Long(it.FullPath), Native.Long(destPath)))
+                        {
+                            if (it.IsDirectory) stats.Dirs++;
+                            else { stats.Files++; stats.Bytes += it.Bytes; }
+                            Log("[MOVE] " + it.FullPath + "  ->  " + destPath);
+                        }
+                        else
+                        {
+                            lastErr = Marshal.GetLastWin32Error();
+                            Fail(it.FullPath);
+                        }
+                        Report(false, it.Name);
+                    });
+                }
+            }
+
+            Report(true, "");
+            ReportErrorCauses();
+            DateTime batchEnd = DateTime.Now;
+            string fin = "==== BATCH FINISH " + batchEnd.ToString("yyyy-MM-dd HH:mm:ss") +
+                         "  duration " + (batchEnd - batchStart).ToString(@"hh\:mm\:ss") + (Cancel ? "  (cancelled)" : "");
+            Log(fin);
+            if (SlowLog != null) SlowLog(fin);
+            return stats;
+        }
+
         // Grants Administrators ownership/full control (locale-independent SIDs).
         void FixPermissions(string path, bool dir)
         {
@@ -867,11 +1040,13 @@ namespace DeleteWin
         ComboBox cboDrive;
         Label lblWarn, lblStatus;
         TabControl tabs;
-        ListBox lstDelete, lstKeep, lstEmpty;
+        ListBox lstDelete, lstKeep, lstEmpty, lstDeskCollect, lstDeskSkip;
         Button btnRefresh, btnScan, btnDelete, btnCancel, btnChkdskNow;
         CheckBox chkAutoChkdsk;
-        TextBox txtEmptyPath;
+        TextBox txtEmptyPath, txtDesktopPath;
+        Label lblDeskDest;
         Button btnBrowseFolder, btnUseDrive, btnEmptyScan, btnEmptyDelete, btnEmptyCancel;
+        Button btnDeskBrowse, btnMyDesktop, btnDeskScan, btnDeskCollect, btnDeskOpenLast;
         CheckBox chkRemoveRoot;
         ProgressBar bar;
         TextBox txtLog;
@@ -882,14 +1057,15 @@ namespace DeleteWin
         string emptyScannedPath;
         bool emptyScannedRemoveRoot;
         long emptyFoundCount, emptyFoundIniCount;
+        string lastCollectedFolder;
         StreamWriter logFile;
 
         public MainForm()
         {
             Text = AppInfo.Title;
             Font = new Font("Segoe UI", 9f);
-            Size = new Size(1000, 780);
-            MinimumSize = new Size(940, 620);
+            Size = new Size(1000, 848);
+            MinimumSize = new Size(940, 680);
             StartPosition = FormStartPosition.CenterScreen;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
@@ -1019,8 +1195,80 @@ namespace DeleteWin
             tabEmpty.Controls.Add(emptyButtons);
             tabEmpty.Controls.Add(emptyTop);
 
-            // ---- Tab 3: About
-            var tabAbout = new TabPage("3. About");
+            // ---- Tab 3: Desktop Collector
+            var tabDesktop = new TabPage("3. Desktop Collector");
+            var deskTop = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(6, 5, 6, 0) };
+            deskTop.Controls.Add(new Label { Text = "Desktop folder:", AutoSize = true, Margin = new Padding(0, 5, 4, 0) });
+            txtDesktopPath = new TextBox
+            {
+                Width = 300,
+                Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+            };
+            txtDesktopPath.TextChanged += delegate { PreviewDesktop(false); };
+            deskTop.Controls.Add(txtDesktopPath);
+            btnDeskBrowse = new Button { Text = "Browse...", AutoSize = true };
+            btnDeskBrowse.Click += delegate
+            {
+                using (var dlg = new FolderBrowserDialog())
+                {
+                    dlg.Description = "Select the Windows Desktop folder to organize";
+                    if (Directory.Exists(txtDesktopPath.Text)) dlg.SelectedPath = txtDesktopPath.Text;
+                    if (dlg.ShowDialog(this) == DialogResult.OK) txtDesktopPath.Text = dlg.SelectedPath;
+                }
+            };
+            deskTop.Controls.Add(btnDeskBrowse);
+            btnMyDesktop = new Button { Text = "My Desktop", AutoSize = true };
+            btnMyDesktop.Click += delegate
+            {
+                txtDesktopPath.Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                PreviewDesktop(true);
+            };
+            deskTop.Controls.Add(btnMyDesktop);
+            lblDeskDest = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 90, 158),
+                Margin = new Padding(10, 6, 0, 0),
+                Text = "New folder: " + Rules.DesktopCollectionPrefix + DateTime.Now.ToString("yyyy-MM-dd")
+            };
+            deskTop.Controls.Add(lblDeskDest);
+
+            var deskLists = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(6) };
+            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56));
+            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44));
+            var gDeskCol = new GroupBox { Text = "Will be COLLECTED (Files moved; Folders ask confirmation)", Dock = DockStyle.Fill };
+            lstDeskCollect = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, Font = new Font("Consolas", 9f) };
+            gDeskCol.Controls.Add(lstDeskCollect);
+            var gDeskSkip = new GroupBox { Text = "Will be SKIPPED (Shortcuts & Past Collections)", Dock = DockStyle.Fill };
+            lstDeskSkip = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, Font = new Font("Consolas", 9f) };
+            gDeskSkip.Controls.Add(lstDeskSkip);
+            deskLists.Controls.Add(gDeskCol, 0, 0);
+            deskLists.Controls.Add(gDeskSkip, 1, 0);
+
+            var deskButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(8, 6, 8, 0) };
+            btnDeskScan = new Button { Text = "Scan Desktop", Width = 130, Height = 30 };
+            btnDeskScan.Click += delegate { PreviewDesktop(true); };
+            btnDeskCollect = new Button
+            {
+                Text = "Collect to Dated Folder...", Width = 190, Height = 30, Enabled = false,
+                BackColor = Color.FromArgb(0, 103, 192), ForeColor = Color.White, FlatStyle = FlatStyle.Flat
+            };
+            btnDeskCollect.Click += delegate { StartDesktopCollect(); };
+            btnDeskOpenLast = new Button { Text = "Open Collected Folder", Width = 170, Height = 30, Enabled = false };
+            btnDeskOpenLast.Click += delegate
+            {
+                if (!string.IsNullOrEmpty(lastCollectedFolder) && Directory.Exists(lastCollectedFolder))
+                    try { Process.Start("explorer.exe", "\"" + lastCollectedFolder + "\""); } catch { }
+            };
+            deskButtons.Controls.AddRange(new Control[] { btnDeskScan, btnDeskCollect, btnDeskOpenLast });
+
+            tabDesktop.Controls.Add(deskLists);
+            tabDesktop.Controls.Add(deskButtons);
+            tabDesktop.Controls.Add(deskTop);
+
+            // ---- Tab 4: About
+            var tabAbout = new TabPage("4. About");
             var aboutWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = SystemColors.Window };
 
             var picIcon = new PictureBox
@@ -1044,7 +1292,7 @@ namespace DeleteWin
             var titleRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0) };
             titleRow.Controls.Add(new Label
             {
-                Text = "Old Windows Partition Cleaner", AutoSize = true,
+                Text = "Khalid's Old Windows Partition Cleaner", AutoSize = true,
                 Font = new Font("Segoe UI", 13f, FontStyle.Bold), Margin = new Padding(0, 2, 10, 0)
             });
             titleRow.Controls.Add(new Label
@@ -1124,6 +1372,13 @@ namespace DeleteWin
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "GitHub Project", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             aboutBtns.Controls.Add(btnGitHub);
+            var btnWebsite = new Button { Text = "Project Website", Width = 140, Height = 28 };
+            btnWebsite.Click += delegate
+            {
+                try { Process.Start(AppInfo.WebsiteUrl); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Project Website", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            };
+            aboutBtns.Controls.Add(btnWebsite);
 
             aboutRight.Controls.Add(aboutBtns);
             aboutRight.Controls.Add(metaPanel);
@@ -1136,6 +1391,7 @@ namespace DeleteWin
 
             tabs.TabPages.Add(tabPartition);
             tabs.TabPages.Add(tabEmpty);
+            tabs.TabPages.Add(tabDesktop);
             tabs.TabPages.Add(tabAbout);
 
             bar = new ProgressBar { Dock = DockStyle.Top, Height = 18, Style = ProgressBarStyle.Blocks };
@@ -1147,7 +1403,10 @@ namespace DeleteWin
                 ForeColor = Color.Gainsboro
             };
 
+            var banner = new SponsorBanner();
+
             Controls.Add(txtLog);
+            Controls.Add(banner);
             Controls.Add(lblStatus);
             Controls.Add(bar);
             Controls.Add(tabs);
@@ -1155,6 +1414,7 @@ namespace DeleteWin
             Controls.Add(topWrap);
 
             LoadDrives();
+            PreviewDesktop(false);
         }
 
         void LoadDrives()
@@ -1624,6 +1884,257 @@ namespace DeleteWin
             }
         }
 
+        enum FolderChoice { MoveOne, MoveAll, SkipOne, SkipAll, Cancel }
+
+        FolderChoice ConfirmDesktopFolderDialog(string folderPath, string destFolderName, int index, int total)
+        {
+            using (var f = new Form())
+            {
+                f.Text = "Confirm Folder Move (" + index + " of " + total + ")";
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.ClientSize = new Size(540, 175);
+                f.MaximizeBox = false;
+                f.MinimizeBox = false;
+                f.Font = Font;
+
+                string name = Path.GetFileName(folderPath);
+                var lbl = new Label
+                {
+                    Left = 14, Top = 14, Width = 512, Height = 104,
+                    Text = "Move this Desktop folder into  " + destFolderName + " ?\r\n\r\n" +
+                           "Folder: " + name + "\r\n" +
+                           "Path:   " + folderPath
+                };
+                var bMove = new Button { Text = "Move Folder", Left = 14, Top = 130, Width = 96, Height = 30 };
+                var bMoveAll = new Button { Text = "Move All", Left = 116, Top = 130, Width = 86, Height = 30 };
+                var bSkip = new Button { Text = "Skip Folder", Left = 208, Top = 130, Width = 94, Height = 30 };
+                var bSkipAll = new Button { Text = "Skip All", Left = 308, Top = 130, Width = 86, Height = 30 };
+                var bCancel = new Button { Text = "Cancel", Left = 430, Top = 130, Width = 96, Height = 30, DialogResult = DialogResult.Cancel };
+
+                FolderChoice choice = FolderChoice.Cancel;
+                bMove.Click += delegate { choice = FolderChoice.MoveOne; f.DialogResult = DialogResult.OK; };
+                bMoveAll.Click += delegate { choice = FolderChoice.MoveAll; f.DialogResult = DialogResult.OK; };
+                bSkip.Click += delegate { choice = FolderChoice.SkipOne; f.DialogResult = DialogResult.OK; };
+                bSkipAll.Click += delegate { choice = FolderChoice.SkipAll; f.DialogResult = DialogResult.OK; };
+
+                f.Controls.AddRange(new Control[] { lbl, bMove, bMoveAll, bSkip, bSkipAll, bCancel });
+                f.AcceptButton = bMove;
+                f.CancelButton = bCancel;
+                return f.ShowDialog(this) == DialogResult.OK ? choice : FolderChoice.Cancel;
+            }
+        }
+
+        void PreviewDesktop(bool updateStatus)
+        {
+            if (lstDeskCollect == null || lstDeskSkip == null) return;
+            lstDeskCollect.Items.Clear();
+            lstDeskSkip.Items.Clear();
+            string dir = txtDesktopPath.Text;
+            if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+            {
+                lblDeskDest.Text = "New folder: (invalid Desktop path)";
+                btnDeskCollect.Enabled = false;
+                btnDeskOpenLast.Enabled = !string.IsNullOrEmpty(lastCollectedFolder) && Directory.Exists(lastCollectedFolder);
+                if (updateStatus) lblStatus.Text = "Desktop folder does not exist.";
+                return;
+            }
+
+            List<DesktopItem> toCollect, toSkip;
+            Engine.ScanDesktop(dir, out toCollect, out toSkip);
+            string nextName = Rules.GetNextCollectionFolderName(dir, DateTime.Now);
+            lblDeskDest.Text = "New folder: " + nextName;
+
+            int files = 0, folders = 0;
+            lstDeskCollect.BeginUpdate();
+            foreach (var it in toCollect)
+            {
+                if (it.IsDirectory)
+                {
+                    folders++;
+                    lstDeskCollect.Items.Add("[FOLDER-CONFIRM]  " + it.Name + "\\");
+                }
+                else
+                {
+                    files++;
+                    lstDeskCollect.Items.Add("[FILE]            " + it.Name + "  (" + FormatBytes(it.Bytes) + ")");
+                }
+            }
+            lstDeskCollect.EndUpdate();
+
+            lstDeskSkip.BeginUpdate();
+            string newestPast = null, newestPastName = null;
+            foreach (var sk in toSkip)
+            {
+                lstDeskSkip.Items.Add(string.Format("[{0,-15}] {1}{2}", sk.SkipReason, sk.Name, sk.IsDirectory ? "\\" : ""));
+                if (sk.IsDirectory && sk.SkipReason == "PAST COLLECTION")
+                {
+                    if (newestPastName == null || string.Compare(sk.Name, newestPastName, StringComparison.OrdinalIgnoreCase) > 0)
+                    {
+                        newestPastName = sk.Name;
+                        newestPast = sk.FullPath;
+                    }
+                }
+            }
+            lstDeskSkip.EndUpdate();
+
+            btnDeskCollect.Enabled = toCollect.Count > 0;
+            if (string.IsNullOrEmpty(lastCollectedFolder) || !Directory.Exists(lastCollectedFolder) ||
+                !string.Equals(Path.GetDirectoryName(lastCollectedFolder).TrimEnd('\\'), Path.GetFullPath(dir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                lastCollectedFolder = newestPast;
+            btnDeskOpenLast.Enabled = !string.IsNullOrEmpty(lastCollectedFolder) && Directory.Exists(lastCollectedFolder);
+
+            if (updateStatus)
+                lblStatus.Text = "Desktop scan: " + files + " file(s) and " + folders + " folder(s) to collect, " +
+                                 toSkip.Count + " item(s) skipped -> " + nextName;
+        }
+
+        void StartDesktopCollect()
+        {
+            string desktopDir = txtDesktopPath.Text;
+            if (string.IsNullOrWhiteSpace(desktopDir) || !Directory.Exists(desktopDir))
+            {
+                MessageBox.Show(this, "Please select an existing Desktop folder.", "Invalid path",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            desktopDir = Path.GetFullPath(desktopDir);
+
+            List<DesktopItem> toCollect, toSkip;
+            Engine.ScanDesktop(desktopDir, out toCollect, out toSkip);
+            if (toCollect.Count == 0)
+            {
+                PreviewDesktop(true);
+                MessageBox.Show(this, "No non-shortcut files or folders to collect on this Desktop.",
+                    "Nothing to collect", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string destFolderName = Rules.GetNextCollectionFolderName(desktopDir, DateTime.Now);
+            string destFolderPath = Path.Combine(desktopDir, destFolderName);
+
+            var files = new List<DesktopItem>();
+            var folders = new List<DesktopItem>();
+            foreach (var it in toCollect)
+            {
+                if (it.IsDirectory) folders.Add(it);
+                else files.Add(it);
+            }
+
+            var approved = new List<DesktopItem>(files);
+            var skipped = new List<DesktopItem>(toSkip);
+
+            if (folders.Count > 0)
+            {
+                bool moveAll = false, skipAll = false;
+                for (int i = 0; i < folders.Count; i++)
+                {
+                    var fld = folders[i];
+                    if (moveAll) { approved.Add(fld); continue; }
+                    if (skipAll)
+                    {
+                        skipped.Add(new DesktopItem { FullPath = fld.FullPath, Name = fld.Name, IsDirectory = true, SkipReason = "SKIPPED BY USER" });
+                        continue;
+                    }
+                    FolderChoice ch = ConfirmDesktopFolderDialog(fld.FullPath, destFolderName, i + 1, folders.Count);
+                    if (ch == FolderChoice.Cancel)
+                    {
+                        lblStatus.Text = "Desktop collection cancelled.";
+                        return;
+                    }
+                    if (ch == FolderChoice.MoveOne) approved.Add(fld);
+                    else if (ch == FolderChoice.MoveAll) { moveAll = true; approved.Add(fld); }
+                    else if (ch == FolderChoice.SkipOne)
+                        skipped.Add(new DesktopItem { FullPath = fld.FullPath, Name = fld.Name, IsDirectory = true, SkipReason = "SKIPPED BY USER" });
+                    else if (ch == FolderChoice.SkipAll)
+                    {
+                        skipAll = true;
+                        skipped.Add(new DesktopItem { FullPath = fld.FullPath, Name = fld.Name, IsDirectory = true, SkipReason = "SKIPPED BY USER" });
+                    }
+                }
+            }
+
+            if (approved.Count == 0)
+            {
+                MessageBox.Show(this, "No files or folders were selected to move.", "Nothing to move",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (folders.Count == 0)
+            {
+                if (MessageBox.Show(this,
+                        "Move " + files.Count.ToString("N0") + " non-shortcut file(s) from:\r\n" + desktopDir +
+                        "\r\n\r\ninto new dated folder:\r\n" + destFolderPath + " ?",
+                        "Confirm Desktop Collect", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+            }
+
+            txtLog.Clear();
+            OpenLogFile("desktop_collect_");
+            SetBusy(true);
+            deleteStart = DateTime.Now;
+            lblTimer.ForeColor = Color.FromArgb(196, 43, 28);
+            lblTimer.Text = "00:00:00";
+            clock.Start();
+            bar.Style = ProgressBarStyle.Marquee;
+
+            engine = new Engine();
+            engine.Log = AppendLog;
+            engine.SlowLog = WriteSlow;
+            engine.ErrorLog = delegate(string l) { if (errFile != null) try { errFile.WriteLine(l); } catch { } };
+            engine.Progress = delegate(Stats s, string cur)
+            {
+                string msg = "Collecting Desktop... moved " + s.Files.ToString("N0") + " files, " +
+                             s.Dirs.ToString("N0") + " folders (" + FormatBytes(s.Bytes) + ")" +
+                             (s.Errors > 0 ? " - " + s.Errors + " errors" : "") +
+                             (cur.Length > 0 ? "   " + Shorten(cur) : "");
+                BeginInvoke((Action)delegate { lblStatus.Text = msg; });
+            };
+
+            var th = new Thread(delegate()
+            {
+                Stats result = null; Exception error = null;
+                try { result = engine.RunDesktopCollect(desktopDir, destFolderPath, approved, skipped); }
+                catch (Exception ex) { error = ex; }
+                BeginInvoke((Action)delegate { FinishedDesktopCollect(destFolderPath, result, error); });
+            });
+            th.IsBackground = true;
+            th.Start();
+        }
+
+        void FinishedDesktopCollect(string destFolderPath, Stats s, Exception error)
+        {
+            bar.Style = ProgressBarStyle.Blocks;
+            bar.Value = 0;
+            SetBusy(false);
+            clock.Stop();
+            TimeSpan total = DateTime.Now - deleteStart;
+            lblTimer.Text = total.ToString(@"hh\:mm\:ss");
+            lblTimer.ForeColor = Color.ForestGreen;
+
+            if (Directory.Exists(destFolderPath))
+                lastCollectedFolder = destFolderPath;
+
+            string summary;
+            if (error != null) summary = "Error: " + error.Message;
+            else summary = (engine.Cancel ? "CANCELLED. " : "Done. ") +
+                           "Moved " + s.Files.ToString("N0") + " file(s) and " +
+                           s.Dirs.ToString("N0") + " folder(s) (" + FormatBytes(s.Bytes) + ") into " +
+                           Path.GetFileName(destFolderPath) +
+                           (s.Errors > 0 ? ". " + s.Errors + " errors (see log)." : ".");
+            lblStatus.Text = summary;
+            AppendLog("==== " + summary);
+            CloseLogFile();
+
+            PreviewDesktop(false);
+            MessageBox.Show(this, summary + "\r\n\r\nTotal time: " + total.ToString(@"hh\:mm\:ss"),
+                "Desktop Collection Finished", MessageBoxButtons.OK,
+                error != null || s == null || s.Errors > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+            if (currentLogPath != null && File.Exists(currentLogPath))
+                try { Process.Start("notepad.exe", "\"" + currentLogPath + "\""); } catch { }
+        }
+
         void SetBusy(bool busy)
         {
             btnScan.Enabled = !busy; btnRefresh.Enabled = !busy; cboDrive.Enabled = !busy;
@@ -1631,7 +2142,9 @@ namespace DeleteWin
             btnCancel.Enabled = busy;
             txtEmptyPath.Enabled = !busy; btnBrowseFolder.Enabled = !busy; btnUseDrive.Enabled = !busy;
             chkRemoveRoot.Enabled = !busy; btnEmptyScan.Enabled = !busy; btnEmptyCancel.Enabled = busy;
-            if (busy) { btnDelete.Enabled = false; btnEmptyDelete.Enabled = false; }
+            txtDesktopPath.Enabled = !busy; btnDeskBrowse.Enabled = !busy; btnMyDesktop.Enabled = !busy;
+            btnDeskScan.Enabled = !busy;
+            if (busy) { btnDelete.Enabled = false; btnEmptyDelete.Enabled = false; btnDeskCollect.Enabled = false; btnDeskOpenLast.Enabled = false; }
         }
 
         static string GetLogsDir()
@@ -1738,6 +2251,184 @@ namespace DeleteWin
                 f.AcceptButton = ok; f.CancelButton = cancel;
                 return f.ShowDialog(this) == DialogResult.OK ? t.Text : null;
             }
+        }
+    }
+
+    // ---------------------------------------------------------------- Sponsor Banner
+    class SponsorBanner : Control
+    {
+        bool hover;
+        bool hoverSponsor;
+        RectangleF sponsorHitRect = RectangleF.Empty;
+
+        public SponsorBanner()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Dock = DockStyle.Bottom;
+            Height = 68;
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            bool over = !sponsorHitRect.IsEmpty && sponsorHitRect.Contains(e.Location);
+            if (over != hoverSponsor) { hoverSponsor = over; Invalidate(); }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hover = false;
+            hoverSponsor = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button != MouseButtons.Left) return;
+            string url = (!sponsorHitRect.IsEmpty && sponsorHitRect.Contains(e.Location))
+                ? AppInfo.SponsorUrl
+                : AppInfo.BannerUrl;
+            try { Process.Start(url); }
+            catch (Exception ex) { MessageBox.Show(FindForm(), ex.Message, "Open Link", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            Rectangle rc = ClientRectangle;
+            if (rc.Width <= 0 || rc.Height <= 0) return;
+
+            // Cosmic dark-navy to deep-violet full-width background
+            using (var bg = new LinearGradientBrush(rc, Color.FromArgb(11, 16, 32), Color.FromArgb(31, 23, 66), 12f))
+            {
+                var blend = new ColorBlend(3);
+                blend.Colors = new[] { Color.FromArgb(11, 16, 32), Color.FromArgb(20, 30, 60), Color.FromArgb(31, 23, 66) };
+                blend.Positions = new[] { 0f, 0.55f, 1f };
+                bg.InterpolationColors = blend;
+                g.FillRectangle(bg, rc);
+            }
+
+            // Subtle decorative orbital arcs
+            using (var arcPen = new Pen(Color.FromArgb(30, 56, 189, 248), 1.2f))
+            {
+                g.DrawArc(arcPen, -20, -28, 170, 120, -20, 140);
+                g.DrawArc(arcPen, rc.Width - 260, -40, 300, 145, 110, 145);
+            }
+
+            // Top glowing hairline
+            using (var topPen = new Pen(hover ? Color.FromArgb(99, 102, 241) : Color.FromArgb(79, 70, 229), 2f))
+                g.DrawLine(topPen, 0, 1, rc.Width, 1);
+
+            // Left circular glowing orbital "A" emblem
+            RectangleF orb = new RectangleF(16f, 13f, 42f, 42f);
+            using (var glowBrush = new SolidBrush(Color.FromArgb(hover ? 75 : 48, 56, 189, 248)))
+                g.FillEllipse(glowBrush, orb.X - 4f, orb.Y - 4f, orb.Width + 8f, orb.Height + 8f);
+            using (var orbBrush = new LinearGradientBrush(orb, Color.FromArgb(56, 189, 248), Color.FromArgb(79, 70, 229), 45f))
+                g.FillEllipse(orbBrush, orb);
+            using (var orbPen = new Pen(Color.FromArgb(140, 186, 230, 253), 1.3f))
+                g.DrawEllipse(orbPen, orb);
+            using (var ringPen = new Pen(Color.FromArgb(115, 224, 242, 254), 1.2f))
+            {
+                var st = g.Save();
+                g.TranslateTransform(orb.X + orb.Width / 2f, orb.Y + orb.Height / 2f);
+                g.RotateTransform(-22f);
+                g.DrawEllipse(ringPen, -19f, -6.5f, 38f, 13f);
+                g.Restore(st);
+            }
+            using (var af = new Font("Segoe UI", 15f, FontStyle.Bold))
+            using (var sfCenter = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                g.DrawString("A", af, Brushes.White, new RectangleF(orb.X, orb.Y + 0.5f, orb.Width, orb.Height), sfCenter);
+
+            // Right CTA button + "Sponsor this space" mini-link
+            float btnW = 154f, btnH = 30f;
+            float btnX = rc.Width - btnW - 18f;
+            float btnY = 10f;
+            RectangleF ctaRect = new RectangleF(btnX, btnY, btnW, btnH);
+            using (GraphicsPath ctaPath = RoundedRect(ctaRect, 7f))
+            {
+                Color c1 = hover && !hoverSponsor ? Color.FromArgb(99, 102, 241) : Color.FromArgb(79, 70, 229);
+                Color c2 = hover && !hoverSponsor ? Color.FromArgb(56, 189, 248) : Color.FromArgb(14, 165, 233);
+                using (var ctaBrush = new LinearGradientBrush(ctaRect, c1, c2, 0f))
+                    g.FillPath(ctaBrush, ctaPath);
+                using (var ctaBorder = new Pen(Color.FromArgb(90, 255, 255, 255), 1f))
+                    g.DrawPath(ctaBorder, ctaPath);
+            }
+            using (var cf = new Font("Segoe UI", 9f, FontStyle.Bold))
+            using (var sfCenter = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                g.DrawString("Try Antigravity  \u2192", cf, Brushes.White, ctaRect, sfCenter);
+
+            using (var mf = new Font("Segoe UI", 7.8f, FontStyle.Underline))
+            using (var mb = new SolidBrush(hoverSponsor ? Color.FromArgb(186, 230, 253) : Color.FromArgb(148, 163, 184)))
+            {
+                string stext = "Sponsor this space";
+                SizeF ssz = g.MeasureString(stext, mf);
+                sponsorHitRect = new RectangleF(ctaRect.Right - ssz.Width - 2f, ctaRect.Bottom + 4f, ssz.Width + 4f, ssz.Height + 2f);
+                g.DrawString(stext, mf, mb, sponsorHitRect.X + 2f, sponsorHitRect.Y);
+            }
+
+            // Center text area: pill badge + headline + subtitle
+            float textX = orb.Right + 14f;
+            float textMaxW = Math.Max(120f, ctaRect.Left - textX - 16f);
+
+            using (var pf = new Font("Segoe UI", 7f, FontStyle.Bold))
+            {
+                string pill = "FEATURED SPONSOR";
+                SizeF psz = g.MeasureString(pill, pf);
+                RectangleF pillRc = new RectangleF(textX, 11f, psz.Width + 12f, 17f);
+                using (GraphicsPath pp = RoundedRect(pillRc, 8f))
+                using (var pb = new SolidBrush(Color.FromArgb(58, 99, 102, 241)))
+                using (var ppen = new Pen(Color.FromArgb(110, 165, 180, 252), 1f))
+                {
+                    g.FillPath(pb, pp);
+                    g.DrawPath(ppen, pp);
+                }
+                using (var ptb = new SolidBrush(Color.FromArgb(199, 210, 254)))
+                    g.DrawString(pill, pf, ptb, pillRc.X + 6f, pillRc.Y + 2f);
+
+                using (var hf = new Font("Segoe UI", 10.5f, FontStyle.Bold))
+                using (var sfEllipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+                {
+                    float headX = pillRc.Right + 10f;
+                    float headW = Math.Max(40f, ctaRect.Left - headX - 14f);
+                    g.DrawString("Google Antigravity \u2014 The Agentic AI IDE", hf, Brushes.White,
+                        new RectangleF(headX, 9f, headW, 22f), sfEllipsis);
+                }
+            }
+
+            using (var subf = new Font("Segoe UI", 8.5f))
+            using (var subb = new SolidBrush(Color.FromArgb(203, 213, 225)))
+            using (var sfEllipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+            {
+                g.DrawString("Build, plan & ship faster with autonomous multi-agent coding workflows  \u2022  antigravity.google",
+                    subf, subb, new RectangleF(textX, 36f, textMaxW, 20f), sfEllipsis);
+            }
+        }
+
+        static GraphicsPath RoundedRect(RectangleF r, float radius)
+        {
+            float d = radius * 2f;
+            var path = new GraphicsPath();
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
     }
 
