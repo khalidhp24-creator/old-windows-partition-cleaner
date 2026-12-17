@@ -10,8 +10,8 @@ A fast, safe Windows desktop utility for reclaiming disk space from an **old (no
   - Recursively scans any chosen drive or folder for directories that are empty or contain only `.ini` files (`desktop.ini`, etc.) after cleanup.
 - **Tab 3 — Desktop Collector & Tab 4 — About:**
   - Organizes Desktop clutter into a dated collection folder while preserving shortcuts, plus quick access to version metadata, developer support contact, project website, and log directories.
-- **Full-Width Static Sponsor Banner (`v1.4.0`):**
-  - Clean, zero-SDK, zero-network-on-startup bottom sponsor bar featuring **Google Antigravity**, routed via our [Vercel Sponsor & Ad Redirect Hub](https://oldwincleaner-ads.vercel.app) (`vercel-ads/`).
+- **Futuristic Light-Blue Fluent Skin & Smooth Transitions (`v1.5.0`):**
+  - Double-buffered ice-blue & frosted-card desktop skin featuring animated curved pill buttons, sliding segmented pill tabs with smooth page transitions, 60 FPS gradient marquee progress bar, color-transitioning timer badge, and a rounded cerulean-azure **Google Antigravity** sponsor banner routed via our [Vercel Website, Sponsor Portal & Redirect Hub](https://oldwincleaner-ads.vercel.app) (`vercel-ads/`).
 - **Optional Post-Clean `CHKDSK /F`:**
   - Runs `chkdsk <drive>: /F /X` after cleanup or on demand for secondary partitions.
 

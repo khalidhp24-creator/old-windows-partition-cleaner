@@ -21,16 +21,16 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Khaled Hassan")]
 [assembly: AssemblyProduct("Khalid's Old Windows Partition Cleaner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Khaled Hassan (khalid.hp24@gmail.com)")]
-[assembly: AssemblyVersion("1.4.1.0")]
-[assembly: AssemblyInformationalVersion("1.4.1")]
-[assembly: AssemblyFileVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyInformationalVersion("1.5.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace DeleteWin
 {
     static class AppInfo
     {
-        public const string Version = "1.4.1";
-        public const string FileVer = "1.4.1.0";
+        public const string Version = "1.5.0";
+        public const string FileVer = "1.5.0.0";
         public const string Channel = "Stable Release";
         public const string Author = "Khaled Hassan";
         public const string Contact = "khalid.hp24@gmail.com";
@@ -1030,25 +1030,830 @@ namespace DeleteWin
         }
     }
 
+    // ---------------------------------------------------------------- Theme & Custom Skinned Controls (v1.5.0)
+    enum PillStyle { FrostedGray, PrimaryAzure, DangerCoral, SoftSky, WhiteFrost }
+    enum TimerVisualState { Idle, Active, Completed }
+
+    static class UiTheme
+    {
+        public static readonly Color BgTop = Color.FromArgb(232, 243, 255);
+        public static readonly Color BgMid = Color.FromArgb(243, 247, 252);
+        public static readonly Color BgBottom = Color.FromArgb(248, 250, 252);
+        public static readonly Color CardBorder = Color.FromArgb(203, 213, 225);
+        public static readonly Color TextPrimary = Color.FromArgb(15, 23, 42);
+        public static readonly Color TextSecondary = Color.FromArgb(71, 85, 105);
+        public static readonly Color TerminalBg = Color.FromArgb(15, 23, 42);
+        public static readonly Color TerminalBorder = Color.FromArgb(30, 41, 59);
+        public static readonly Color DotDanger = Color.FromArgb(239, 68, 68);
+        public static readonly Color DotSafe = Color.FromArgb(16, 185, 129);
+        public static readonly Color DotAzure = Color.FromArgb(37, 99, 235);
+
+        public static Color Lerp(Color a, Color b, float t)
+        {
+            if (t <= 0f) return a;
+            if (t >= 1f) return b;
+            int ar = a.A + (int)((b.A - a.A) * t);
+            int rr = a.R + (int)((b.R - a.R) * t);
+            int gr = a.G + (int)((b.G - a.G) * t);
+            int br = a.B + (int)((b.B - a.B) * t);
+            return Color.FromArgb(
+                Math.Max(0, Math.Min(255, ar)),
+                Math.Max(0, Math.Min(255, rr)),
+                Math.Max(0, Math.Min(255, gr)),
+                Math.Max(0, Math.Min(255, br)));
+        }
+
+        public static GraphicsPath RoundedRect(RectangleF r, float radius)
+        {
+            var path = new GraphicsPath();
+            if (r.Width <= 0f || r.Height <= 0f)
+            {
+                path.AddRectangle(new RectangleF(r.X, r.Y, Math.Max(1f, r.Width), Math.Max(1f, r.Height)));
+                return path;
+            }
+            float maxR = Math.Min(r.Width, r.Height) / 2f;
+            float rad = Math.Max(1f, Math.Min(radius, maxR));
+            float d = rad * 2f;
+            path.AddArc(r.X, r.Y, d, d, 180f, 90f);
+            path.AddArc(r.Right - d, r.Y, d, d, 270f, 90f);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0f, 90f);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90f, 90f);
+            path.CloseFigure();
+            return path;
+        }
+
+        public static Panel Spacer(int height)
+        {
+            var p = new Panel();
+            p.Dock = DockStyle.Top;
+            p.Height = height;
+            p.BackColor = Color.Transparent;
+            return p;
+        }
+    }
+
+    class PillButton : Control, IButtonControl
+    {
+        PillStyle pillStyle;
+        DialogResult dialogResult;
+        bool isDefault;
+        bool hovered;
+        bool pressed;
+        float hoverT;
+        float pressT;
+        System.Windows.Forms.Timer animTimer;
+
+        public PillStyle Style
+        {
+            get { return pillStyle; }
+            set { pillStyle = value; Invalidate(); }
+        }
+
+        public DialogResult DialogResult
+        {
+            get { return dialogResult; }
+            set { dialogResult = value; }
+        }
+
+        public PillButton(string text, PillStyle style, int width, int height)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor | ControlStyles.Selectable |
+                     ControlStyles.StandardClick, true);
+            BackColor = Color.Transparent;
+            Text = text;
+            pillStyle = style;
+            Size = new Size(width, height);
+            Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+            Cursor = Cursors.Hand;
+            Margin = new Padding(0, 0, 8, 0);
+
+            animTimer = new System.Windows.Forms.Timer();
+            animTimer.Interval = 16;
+            animTimer.Tick += delegate
+            {
+                float targetH = (hovered && Enabled) ? 1f : 0f;
+                float targetP = (pressed && Enabled) ? 1f : 0f;
+                hoverT += (targetH - hoverT) * 0.28f;
+                pressT += (targetP - pressT) * 0.35f;
+                if (Math.Abs(targetH - hoverT) < 0.015f && Math.Abs(targetP - pressT) < 0.015f)
+                {
+                    hoverT = targetH;
+                    pressT = targetP;
+                    animTimer.Stop();
+                }
+                Invalidate();
+            };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null) { animTimer.Dispose(); animTimer = null; }
+            base.Dispose(disposing);
+        }
+
+        public void NotifyDefault(bool value)
+        {
+            isDefault = value;
+            Invalidate();
+        }
+
+        public void PerformClick()
+        {
+            if (CanSelect && Enabled) OnClick(EventArgs.Empty);
+        }
+
+        void StartAnim()
+        {
+            if (animTimer != null && !animTimer.Enabled) animTimer.Start();
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            if (!Enabled) { hovered = false; pressed = false; }
+            StartAnim();
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            hovered = true;
+            StartAnim();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hovered = false;
+            pressed = false;
+            StartAnim();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left && Enabled)
+            {
+                Focus();
+                pressed = true;
+                StartAnim();
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (pressed)
+            {
+                pressed = false;
+                StartAnim();
+            }
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            if (!Enabled) return;
+            base.OnClick(e);
+            if (dialogResult != DialogResult.None)
+            {
+                Form f = FindForm();
+                if (f != null) f.DialogResult = dialogResult;
+            }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (Enabled && (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter))
+            {
+                pressed = true;
+                StartAnim();
+            }
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            base.OnKeyUp(e);
+            if (Enabled && (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter))
+            {
+                pressed = false;
+                StartAnim();
+                PerformClick();
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            float yOff = pressT * 1.0f;
+            RectangleF rc = new RectangleF(1.5f, 1.5f + yOff, Width - 3f, Height - 4f);
+            if (rc.Width <= 4f || rc.Height <= 4f) return;
+            float rad = rc.Height / 2f;
+
+            Color c1, c2, border, fg;
+            if (!Enabled)
+            {
+                if (pillStyle == PillStyle.DangerCoral)
+                {
+                    c1 = Color.FromArgb(245, 214, 214);
+                    c2 = Color.FromArgb(241, 206, 206);
+                    border = Color.FromArgb(232, 185, 185);
+                    fg = Color.FromArgb(165, 110, 110);
+                }
+                else
+                {
+                    c1 = Color.FromArgb(236, 241, 247);
+                    c2 = Color.FromArgb(229, 236, 244);
+                    border = Color.FromArgb(209, 219, 230);
+                    fg = Color.FromArgb(148, 163, 184);
+                }
+            }
+            else if (pillStyle == PillStyle.PrimaryAzure)
+            {
+                c1 = UiTheme.Lerp(Color.FromArgb(37, 99, 235), Color.FromArgb(29, 78, 216), hoverT);
+                c2 = UiTheme.Lerp(Color.FromArgb(56, 189, 248), Color.FromArgb(14, 165, 233), hoverT);
+                border = Color.FromArgb(29, 78, 216);
+                fg = Color.White;
+            }
+            else if (pillStyle == PillStyle.DangerCoral)
+            {
+                c1 = UiTheme.Lerp(Color.FromArgb(220, 38, 38), Color.FromArgb(185, 28, 28), hoverT);
+                c2 = UiTheme.Lerp(Color.FromArgb(248, 113, 113), Color.FromArgb(239, 68, 68), hoverT);
+                border = Color.FromArgb(185, 28, 28);
+                fg = Color.White;
+            }
+            else if (pillStyle == PillStyle.SoftSky)
+            {
+                c1 = UiTheme.Lerp(Color.FromArgb(224, 242, 254), Color.FromArgb(186, 230, 253), hoverT);
+                c2 = UiTheme.Lerp(Color.FromArgb(240, 249, 255), Color.FromArgb(224, 242, 254), hoverT);
+                border = UiTheme.Lerp(Color.FromArgb(125, 211, 252), Color.FromArgb(56, 189, 248), hoverT);
+                fg = Color.FromArgb(3, 105, 161);
+            }
+            else
+            {
+                c1 = UiTheme.Lerp(Color.FromArgb(255, 255, 255), Color.FromArgb(240, 247, 255), hoverT);
+                c2 = UiTheme.Lerp(Color.FromArgb(238, 243, 249), Color.FromArgb(224, 236, 250), hoverT);
+                border = UiTheme.Lerp(Color.FromArgb(196, 208, 222), Color.FromArgb(125, 179, 238), hoverT);
+                fg = UiTheme.TextPrimary;
+            }
+
+            if (Enabled)
+            {
+                int shAlpha = (int)(18 + hoverT * 22);
+                RectangleF shRc = new RectangleF(rc.X, rc.Y + 1.5f, rc.Width, rc.Height);
+                using (GraphicsPath shPath = UiTheme.RoundedRect(shRc, rad))
+                using (var shBrush = new SolidBrush(Color.FromArgb(shAlpha, 15, 23, 42)))
+                    g.FillPath(shBrush, shPath);
+            }
+
+            using (GraphicsPath path = UiTheme.RoundedRect(rc, rad))
+            {
+                using (var br = new LinearGradientBrush(rc, c1, c2, 0f))
+                    g.FillPath(br, path);
+                using (var pen = new Pen(border, Focused || isDefault ? 1.5f : 1f))
+                    g.DrawPath(pen, path);
+            }
+
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
+            using (var tb = new SolidBrush(fg))
+                g.DrawString(Text, Font, tb, rc, sf);
+        }
+    }
+
+    class RoundedCard : Panel
+    {
+        public string HeaderTitle;
+        public Color HeaderDotColor = Color.Empty;
+        public bool IsDark;
+        public float CornerRadius = 11f;
+
+        public RoundedCard(string title, Color dotColor, bool dark)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            HeaderTitle = title;
+            HeaderDotColor = dotColor;
+            IsDark = dark;
+            if (!string.IsNullOrEmpty(title))
+                Padding = new Padding(12, 32, 12, 10);
+            else
+                Padding = new Padding(10, 8, 10, 8);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            RectangleF rc = new RectangleF(1f, 1f, Width - 3f, Height - 3f);
+            if (rc.Width <= 4f || rc.Height <= 4f) return;
+
+            RectangleF sh = new RectangleF(rc.X, rc.Y + 1.5f, rc.Width, rc.Height);
+            using (GraphicsPath sp = UiTheme.RoundedRect(sh, CornerRadius))
+            using (var sb = new SolidBrush(Color.FromArgb(14, 15, 23, 42)))
+                g.FillPath(sb, sp);
+
+            using (GraphicsPath path = UiTheme.RoundedRect(rc, CornerRadius))
+            {
+                using (var fill = new SolidBrush(IsDark ? UiTheme.TerminalBg : Color.White))
+                    g.FillPath(fill, path);
+                using (var pen = new Pen(IsDark ? UiTheme.TerminalBorder : UiTheme.CardBorder, 1f))
+                    g.DrawPath(pen, path);
+            }
+
+            if (!string.IsNullOrEmpty(HeaderTitle))
+            {
+                float tx = 14f;
+                if (HeaderDotColor != Color.Empty)
+                {
+                    using (var db = new SolidBrush(HeaderDotColor))
+                        g.FillEllipse(db, 14f, 12f, 9f, 9f);
+                    tx = 29f;
+                }
+                using (var hf = new Font("Segoe UI Semibold", 9.2f, FontStyle.Bold))
+                using (var hb = new SolidBrush(UiTheme.TextPrimary))
+                    g.DrawString(HeaderTitle, hf, hb, tx, 8f);
+            }
+        }
+    }
+
+    class SafetyBanner : Control
+    {
+        public string Prefix = "WARNING:";
+
+        public SafetyBanner()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Dock = DockStyle.Top;
+            Height = 36;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            RectangleF rc = new RectangleF(1f, 1f, Width - 3f, Height - 3f);
+            if (rc.Width <= 4f || rc.Height <= 4f) return;
+
+            using (GraphicsPath p = UiTheme.RoundedRect(rc, 9f))
+            {
+                using (var br = new LinearGradientBrush(rc, Color.FromArgb(254, 226, 226), Color.FromArgb(254, 242, 242), 0f))
+                    g.FillPath(br, p);
+                using (var pen = new Pen(Color.FromArgb(252, 165, 165), 1f))
+                    g.DrawPath(pen, p);
+            }
+
+            // Warning triangle icon
+            PointF[] tri = new PointF[]
+            {
+                new PointF(20f, 9f),
+                new PointF(29f, 25f),
+                new PointF(11f, 25f)
+            };
+            using (var tb = new SolidBrush(Color.FromArgb(220, 38, 38)))
+                g.FillPolygon(tb, tri);
+            using (var ef = new Font("Segoe UI", 8.5f, FontStyle.Bold))
+                g.DrawString("!", ef, Brushes.White, 17.2f, 11.5f);
+
+            using (var bf = new Font("Segoe UI", 9f, FontStyle.Bold))
+            using (var rf = new Font("Segoe UI", 9f, FontStyle.Regular))
+            using (var fg = new SolidBrush(Color.FromArgb(185, 28, 28)))
+            {
+                SizeF psz = g.MeasureString(Prefix, bf);
+                g.DrawString(Prefix, bf, fg, 36f, 9f);
+                g.DrawString(Text, rf, fg, 36f + psz.Width, 9f);
+            }
+        }
+    }
+
+    class TimerBadge : Control
+    {
+        TimerVisualState state = TimerVisualState.Idle;
+        Color curBg = Color.FromArgb(238, 243, 249);
+        Color curBorder = Color.FromArgb(203, 213, 225);
+        Color curFg = Color.FromArgb(30, 41, 59);
+        Color targetBg = Color.FromArgb(238, 243, 249);
+        Color targetBorder = Color.FromArgb(203, 213, 225);
+        Color targetFg = Color.FromArgb(30, 41, 59);
+        System.Windows.Forms.Timer animTimer;
+
+        public TimerVisualState VisualState
+        {
+            get { return state; }
+            set
+            {
+                state = value;
+                if (state == TimerVisualState.Active)
+                {
+                    targetBg = Color.FromArgb(254, 226, 226);
+                    targetBorder = Color.FromArgb(252, 165, 165);
+                    targetFg = Color.FromArgb(185, 28, 28);
+                }
+                else if (state == TimerVisualState.Completed)
+                {
+                    targetBg = Color.FromArgb(220, 252, 231);
+                    targetBorder = Color.FromArgb(134, 239, 172);
+                    targetFg = Color.FromArgb(21, 128, 61);
+                }
+                else
+                {
+                    targetBg = Color.FromArgb(238, 243, 249);
+                    targetBorder = Color.FromArgb(203, 213, 225);
+                    targetFg = Color.FromArgb(30, 41, 59);
+                }
+                if (animTimer != null && !animTimer.Enabled) animTimer.Start();
+            }
+        }
+
+        public TimerBadge()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(124, 34);
+            Font = new Font("Consolas", 13.5f, FontStyle.Bold);
+            Text = "00:00:00";
+
+            animTimer = new System.Windows.Forms.Timer();
+            animTimer.Interval = 20;
+            animTimer.Tick += delegate
+            {
+                curBg = UiTheme.Lerp(curBg, targetBg, 0.25f);
+                curBorder = UiTheme.Lerp(curBorder, targetBorder, 0.25f);
+                curFg = UiTheme.Lerp(curFg, targetFg, 0.25f);
+                if (Math.Abs(curBg.R - targetBg.R) <= 2 && Math.Abs(curBg.G - targetBg.G) <= 2 && Math.Abs(curFg.R - targetFg.R) <= 2)
+                {
+                    curBg = targetBg; curBorder = targetBorder; curFg = targetFg;
+                    animTimer.Stop();
+                }
+                Invalidate();
+            };
+        }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            base.OnTextChanged(e);
+            Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null) { animTimer.Dispose(); animTimer = null; }
+            base.Dispose(disposing);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            RectangleF rc = new RectangleF(1f, 1f, Width - 3f, Height - 3f);
+            using (GraphicsPath p = UiTheme.RoundedRect(rc, rc.Height / 2f))
+            {
+                using (var br = new SolidBrush(curBg)) g.FillPath(br, p);
+                using (var pen = new Pen(curBorder, 1f)) g.DrawPath(pen, p);
+            }
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var fb = new SolidBrush(curFg))
+                g.DrawString(Text, Font, fb, rc, sf);
+        }
+    }
+
+    class PillTabBar : Control
+    {
+        readonly string[] titles;
+        RectangleF[] itemRects;
+        int selectedIndex;
+        int hoverIndex = -1;
+        float animX;
+        float animW;
+        bool initialized;
+        System.Windows.Forms.Timer animTimer;
+
+        public event EventHandler SelectedIndexChanged;
+
+        public int SelectedIndex
+        {
+            get { return selectedIndex; }
+            set
+            {
+                if (value < 0 || value >= titles.Length || value == selectedIndex) return;
+                selectedIndex = value;
+                if (animTimer != null && !animTimer.Enabled) animTimer.Start();
+                Invalidate();
+                if (SelectedIndexChanged != null) SelectedIndexChanged(this, EventArgs.Empty);
+            }
+        }
+
+        public PillTabBar(string[] tabTitles)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Dock = DockStyle.Top;
+            Height = 38;
+            Cursor = Cursors.Hand;
+            Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+            titles = tabTitles;
+            itemRects = new RectangleF[titles.Length];
+
+            animTimer = new System.Windows.Forms.Timer();
+            animTimer.Interval = 16;
+            animTimer.Tick += delegate
+            {
+                if (selectedIndex >= 0 && selectedIndex < itemRects.Length)
+                {
+                    RectangleF tr = itemRects[selectedIndex];
+                    animX += (tr.X - animX) * 0.30f;
+                    animW += (tr.Width - animW) * 0.30f;
+                    if (Math.Abs(tr.X - animX) < 0.6f && Math.Abs(tr.Width - animW) < 0.6f)
+                    {
+                        animX = tr.X;
+                        animW = tr.Width;
+                        animTimer.Stop();
+                    }
+                    Invalidate();
+                }
+            };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null) { animTimer.Dispose(); animTimer = null; }
+            base.Dispose(disposing);
+        }
+
+        void ComputeLayout(Graphics g)
+        {
+            float x = 5f;
+            float h = Height - 8f;
+            for (int i = 0; i < titles.Length; i++)
+            {
+                SizeF sz = g.MeasureString(titles[i], Font);
+                float w = sz.Width + 26f;
+                itemRects[i] = new RectangleF(x, 4f, w, h);
+                x += w + 4f;
+            }
+            if (!initialized && itemRects.Length > 0)
+            {
+                animX = itemRects[selectedIndex].X;
+                animW = itemRects[selectedIndex].Width;
+                initialized = true;
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            int hit = -1;
+            for (int i = 0; i < itemRects.Length; i++)
+            {
+                if (itemRects[i].Contains(e.Location)) { hit = i; break; }
+            }
+            if (hit != hoverIndex) { hoverIndex = hit; Invalidate(); }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (hoverIndex != -1) { hoverIndex = -1; Invalidate(); }
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button != MouseButtons.Left) return;
+            for (int i = 0; i < itemRects.Length; i++)
+            {
+                if (itemRects[i].Contains(e.Location))
+                {
+                    SelectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            ComputeLayout(g);
+            float trackW = itemRects.Length > 0 ? itemRects[itemRects.Length - 1].Right + 5f : Width - 2f;
+            RectangleF trackRc = new RectangleF(1f, 1f, Math.Min(Width - 2f, trackW), Height - 2f);
+            using (GraphicsPath tp = UiTheme.RoundedRect(trackRc, trackRc.Height / 2f))
+            {
+                using (var tb = new SolidBrush(Color.FromArgb(226, 234, 244)))
+                    g.FillPath(tb, tp);
+                using (var tpen = new Pen(Color.FromArgb(203, 213, 225), 1f))
+                    g.DrawPath(tpen, tp);
+            }
+
+            if (hoverIndex >= 0 && hoverIndex != selectedIndex && hoverIndex < itemRects.Length)
+            {
+                RectangleF hr = itemRects[hoverIndex];
+                using (GraphicsPath hp = UiTheme.RoundedRect(hr, hr.Height / 2f))
+                using (var hb = new SolidBrush(Color.FromArgb(140, 255, 255, 255)))
+                    g.FillPath(hb, hp);
+            }
+
+            if (animW > 4f)
+            {
+                RectangleF ar = new RectangleF(animX, 4f, animW, Height - 8f);
+                using (GraphicsPath ap = UiTheme.RoundedRect(ar, ar.Height / 2f))
+                {
+                    using (var ab = new LinearGradientBrush(ar, Color.FromArgb(219, 234, 254), Color.FromArgb(239, 246, 255), 90f))
+                        g.FillPath(ab, ap);
+                    using (var apen = new Pen(Color.FromArgb(147, 197, 253), 1.2f))
+                        g.DrawPath(apen, ap);
+                }
+            }
+
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
+            using (var regFont = new Font("Segoe UI", 9f, FontStyle.Regular))
+            {
+                for (int i = 0; i < titles.Length; i++)
+                {
+                    bool active = (i == selectedIndex);
+                    using (var br = new SolidBrush(active ? Color.FromArgb(29, 78, 216) : Color.FromArgb(51, 65, 85)))
+                        g.DrawString(titles[i], active ? Font : regFont, br, itemRects[i], sf);
+                }
+            }
+        }
+    }
+
+    class SmoothProgressBar : Control
+    {
+        ProgressBarStyle style = ProgressBarStyle.Blocks;
+        int val;
+        float displayVal;
+        float marqueePhase;
+        System.Windows.Forms.Timer animTimer;
+
+        public ProgressBarStyle Style
+        {
+            get { return style; }
+            set
+            {
+                style = value;
+                EnsureTimer();
+                Invalidate();
+            }
+        }
+
+        public int Value
+        {
+            get { return val; }
+            set
+            {
+                val = Math.Max(0, Math.Min(100, value));
+                EnsureTimer();
+                Invalidate();
+            }
+        }
+
+        public SmoothProgressBar()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Dock = DockStyle.Top;
+            Height = 12;
+
+            animTimer = new System.Windows.Forms.Timer();
+            animTimer.Interval = 20;
+            animTimer.Tick += delegate
+            {
+                if (style == ProgressBarStyle.Marquee)
+                {
+                    marqueePhase += 0.022f;
+                    if (marqueePhase > 1f) marqueePhase -= 1f;
+                    Invalidate();
+                }
+                else
+                {
+                    displayVal += (val - displayVal) * 0.25f;
+                    if (Math.Abs(val - displayVal) < 0.25f)
+                    {
+                        displayVal = val;
+                        animTimer.Stop();
+                    }
+                    Invalidate();
+                }
+            };
+        }
+
+        void EnsureTimer()
+        {
+            if (animTimer == null) return;
+            if (style == ProgressBarStyle.Marquee || Math.Abs(val - displayVal) > 0.25f)
+            {
+                if (!animTimer.Enabled) animTimer.Start();
+            }
+            else
+            {
+                animTimer.Stop();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null) { animTimer.Dispose(); animTimer = null; }
+            base.Dispose(disposing);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            RectangleF rc = new RectangleF(1f, 1.5f, Width - 3f, Height - 3f);
+            if (rc.Width <= 6f || rc.Height <= 2f) return;
+            float rad = rc.Height / 2f;
+
+            using (GraphicsPath tp = UiTheme.RoundedRect(rc, rad))
+            {
+                using (var tb = new SolidBrush(Color.FromArgb(219, 229, 240)))
+                    g.FillPath(tb, tp);
+
+                Region oldClip = g.Clip;
+                g.SetClip(tp, CombineMode.Intersect);
+                if (style == ProgressBarStyle.Marquee)
+                {
+                    float segW = Math.Max(140f, rc.Width * 0.38f);
+                    float travel = rc.Width + segW;
+                    float sx = rc.X - segW + marqueePhase * travel;
+                    RectangleF seg = new RectangleF(sx, rc.Y, segW, rc.Height);
+                    using (GraphicsPath sp = UiTheme.RoundedRect(seg, rad))
+                    using (var sb = new LinearGradientBrush(seg, Color.FromArgb(37, 99, 235), Color.FromArgb(56, 189, 248), 0f))
+                        g.FillPath(sb, sp);
+                }
+                else if (displayVal > 0.4f)
+                {
+                    float fw = Math.Max(rc.Height, rc.Width * (displayVal / 100f));
+                    RectangleF fillRc = new RectangleF(rc.X, rc.Y, fw, rc.Height);
+                    using (GraphicsPath fp = UiTheme.RoundedRect(fillRc, rad))
+                    using (var fb = new LinearGradientBrush(fillRc, Color.FromArgb(37, 99, 235), Color.FromArgb(56, 189, 248), 0f))
+                        g.FillPath(fb, fp);
+                }
+                g.Clip = oldClip;
+
+                using (var pen = new Pen(Color.FromArgb(196, 208, 222), 1f))
+                    g.DrawPath(pen, tp);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- UI
     class MainForm : Form
     {
-        Label lblTimer;
+        TimerBadge lblTimer;
         System.Windows.Forms.Timer clock;
+        System.Windows.Forms.Timer tabAnimTimer;
+        int tabSlideOffset;
+        Panel activeTabPanel;
+        Panel[] tabPages;
         DateTime deleteStart;
         string currentLogPath;
         ComboBox cboDrive;
-        Label lblWarn, lblStatus;
-        TabControl tabs;
+        SafetyBanner lblWarn;
+        Label lblStatus;
+        PillTabBar tabs;
         ListBox lstDelete, lstKeep, lstEmpty, lstDeskCollect, lstDeskSkip;
-        Button btnRefresh, btnScan, btnDelete, btnCancel, btnChkdskNow;
+        PillButton btnRefresh, btnScan, btnDelete, btnCancel, btnChkdskNow;
         CheckBox chkAutoChkdsk;
         TextBox txtEmptyPath, txtDesktopPath;
         Label lblDeskDest;
-        Button btnBrowseFolder, btnUseDrive, btnEmptyScan, btnEmptyDelete, btnEmptyCancel;
-        Button btnDeskBrowse, btnMyDesktop, btnDeskScan, btnDeskCollect, btnDeskOpenLast;
+        PillButton btnBrowseFolder, btnUseDrive, btnEmptyScan, btnEmptyDelete, btnEmptyCancel;
+        PillButton btnDeskBrowse, btnMyDesktop, btnDeskScan, btnDeskCollect, btnDeskOpenLast;
         CheckBox chkRemoveRoot;
-        ProgressBar bar;
+        SmoothProgressBar bar;
         TextBox txtLog;
         Engine engine;
         bool scanned;
@@ -1062,16 +1867,37 @@ namespace DeleteWin
 
         public MainForm()
         {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             Text = AppInfo.Title;
             Font = new Font("Segoe UI", 9f);
-            Size = new Size(1000, 848);
-            MinimumSize = new Size(940, 680);
+            ForeColor = UiTheme.TextPrimary;
+            BackColor = UiTheme.BgMid;
+            Size = new Size(1024, 864);
+            MinimumSize = new Size(950, 700);
+            Padding = new Padding(14, 12, 14, 10);
             StartPosition = FormStartPosition.CenterScreen;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(8) };
-            top.Controls.Add(new Label { Text = "Target drive:", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
-            cboDrive = new ComboBox { Width = 260, DropDownStyle = ComboBoxStyle.DropDownList };
+            // ---- Top Control Card
+            var topWrap = new RoundedCard(null, Color.Empty, false)
+            {
+                Dock = DockStyle.Top, Height = 52, Padding = new Padding(12, 8, 12, 8), CornerRadius = 12f
+            };
+            var top = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.Transparent, WrapContents = false, Padding = new Padding(0, 2, 0, 0)
+            };
+            top.Controls.Add(new Label
+            {
+                Text = "Target drive:", AutoSize = true, Margin = new Padding(2, 6, 6, 0),
+                Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold), ForeColor = UiTheme.TextPrimary
+            });
+            cboDrive = new ComboBox
+            {
+                Width = 248, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.System,
+                BackColor = Color.FromArgb(241, 245, 249), Margin = new Padding(0, 3, 10, 0)
+            };
             cboDrive.SelectedIndexChanged += delegate
             {
                 scanned = false; btnDelete.Enabled = false; Preview();
@@ -1080,79 +1906,115 @@ namespace DeleteWin
                     txtEmptyPath.Text = di.Root;
             };
             top.Controls.Add(cboDrive);
-            btnRefresh = new Button { Text = "Refresh", AutoSize = true };
+            btnRefresh = new PillButton("Refresh", PillStyle.FrostedGray, 82, 30);
             btnRefresh.Click += delegate { LoadDrives(); };
             top.Controls.Add(btnRefresh);
             chkAutoChkdsk = new CheckBox
             {
                 Text = "CHKDSK /F after delete/remove", Checked = true, AutoSize = true,
-                Margin = new Padding(10, 6, 4, 0)
+                Margin = new Padding(8, 6, 10, 0), ForeColor = UiTheme.TextPrimary
             };
             top.Controls.Add(chkAutoChkdsk);
-            btnChkdskNow = new Button { Text = "CHKDSK /F Now", AutoSize = true };
+            btnChkdskNow = new PillButton("CHKDSK /F Now", PillStyle.SoftSky, 136, 30);
             btnChkdskNow.Click += delegate { StartChkdskOnly(); };
             top.Controls.Add(btnChkdskNow);
-            var topWrap = new Panel { Dock = DockStyle.Top, Height = 40 };
-            lblTimer = new Label
-            {
-                Dock = DockStyle.Right, Width = 170, TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Consolas", 16f, FontStyle.Bold), ForeColor = Color.DimGray, Text = "00:00:00"
-            };
-            top.Dock = DockStyle.Fill;
+
+            lblTimer = new TimerBadge { Dock = DockStyle.Right };
             topWrap.Controls.Add(top);
             topWrap.Controls.Add(lblTimer);
+
             clock = new System.Windows.Forms.Timer { Interval = 500 };
             clock.Tick += delegate { lblTimer.Text = (DateTime.Now - deleteStart).ToString(@"hh\:mm\:ss"); };
 
+            // ---- Safety Warning Pill Bar
             string sys = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
-            lblWarn = new Label
+            lblWarn = new SafetyBanner
             {
-                Dock = DockStyle.Top, Height = 28, TextAlign = ContentAlignment.MiddleLeft,
-                BackColor = Color.FromArgb(253, 231, 233), ForeColor = Color.FromArgb(164, 38, 44),
-                Padding = new Padding(8, 0, 0, 0),
-                Text = "WARNING: The running system drive " + sys.TrimEnd('\\') +
-                       " is protected and cannot be selected. Deletion is PERMANENT."
+                Text = "The running system drive " + sys.TrimEnd('\\') + " is protected and cannot be selected. Deletion is PERMANENT."
             };
 
-            tabs = new TabControl { Dock = DockStyle.Top, Height = 320 };
+            // ---- Animated Segmented Pill Tab Bar + Smooth Transition Host
+            tabs = new PillTabBar(new string[]
+            {
+                "1. Old Windows Cleaner",
+                "2. Empty & .INI Folders",
+                "3. Desktop Collector",
+                "4. About"
+            });
+
+            var tabHost = new Panel
+            {
+                Dock = DockStyle.Top, Height = 308, BackColor = Color.Transparent
+            };
 
             // ---- Tab 1: Old Windows Partition Cleaner
-            var tabPartition = new TabPage("1. Old Windows Partition Cleaner");
-            var lists = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(6) };
-            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
-            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
-            var gDel = new GroupBox { Text = "Will be DELETED", Dock = DockStyle.Fill };
-            lstDelete = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true };
+            var tabPartition = new Panel { BackColor = Color.Transparent };
+            var lists = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0)
+            };
+            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 53f));
+            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 47f));
+            var gDel = new RoundedCard("Will be DELETED", UiTheme.DotDanger, false)
+            {
+                Dock = DockStyle.Fill, Margin = new Padding(0, 0, 7, 0)
+            };
+            lstDelete = new ListBox
+            {
+                Dock = DockStyle.Fill, HorizontalScrollbar = true, BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 9.2f), BackColor = Color.White, ForeColor = UiTheme.TextPrimary
+            };
             gDel.Controls.Add(lstDelete);
-            var gKeep = new GroupBox { Text = "Will be KEPT (per user profile)", Dock = DockStyle.Fill };
-            lstKeep = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true };
+
+            var gKeep = new RoundedCard("Will be KEPT (per user profile)", UiTheme.DotSafe, false)
+            {
+                Dock = DockStyle.Fill, Margin = new Padding(7, 0, 0, 0)
+            };
+            lstKeep = new ListBox
+            {
+                Dock = DockStyle.Fill, HorizontalScrollbar = true, BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 9.2f), BackColor = Color.White, ForeColor = UiTheme.TextPrimary
+            };
             gKeep.Controls.Add(lstKeep);
             lists.Controls.Add(gDel, 0, 0);
             lists.Controls.Add(gKeep, 1, 0);
 
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(8, 6, 8, 0) };
-            btnScan = new Button { Text = "Scan (Dry Run)", Width = 130, Height = 30 };
-            btnScan.Click += delegate { Start(true); };
-            btnDelete = new Button
+            var buttons = new FlowLayoutPanel
             {
-                Text = "Delete...", Width = 130, Height = 30, Enabled = false,
-                BackColor = Color.FromArgb(196, 43, 28), ForeColor = Color.White, FlatStyle = FlatStyle.Flat
+                Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(0, 10, 0, 0), BackColor = Color.Transparent
             };
+            btnScan = new PillButton("Scan (Dry Run)", PillStyle.PrimaryAzure, 138, 34);
+            btnScan.Click += delegate { Start(true); };
+            btnDelete = new PillButton("Delete...", PillStyle.DangerCoral, 118, 34) { Enabled = false };
             btnDelete.Click += delegate { Start(false); };
-            btnCancel = new Button { Text = "Cancel", Width = 100, Height = 30, Enabled = false };
+            btnCancel = new PillButton("Cancel", PillStyle.FrostedGray, 102, 34) { Enabled = false };
             btnCancel.Click += delegate { if (engine != null) engine.Cancel = true; };
             buttons.Controls.AddRange(new Control[] { btnScan, btnDelete, btnCancel });
             tabPartition.Controls.Add(lists);
             tabPartition.Controls.Add(buttons);
 
             // ---- Tab 2: Empty & .INI-Only Folder Cleaner
-            var tabEmpty = new TabPage("2. Empty & .INI-Only Folder Cleaner");
-            var emptyTop = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(6, 5, 6, 0) };
-            emptyTop.Controls.Add(new Label { Text = "Drive or folder:", AutoSize = true, Margin = new Padding(0, 5, 4, 0) });
-            txtEmptyPath = new TextBox { Width = 340 };
+            var tabEmpty = new Panel { BackColor = Color.Transparent, Visible = false };
+            var emptyTop = new RoundedCard(null, Color.Empty, false)
+            {
+                Dock = DockStyle.Top, Height = 46, Padding = new Padding(12, 7, 12, 7)
+            };
+            var emptyTopFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.Transparent, WrapContents = false
+            };
+            emptyTopFlow.Controls.Add(new Label
+            {
+                Text = "Drive or folder:", AutoSize = true, Margin = new Padding(0, 6, 6, 0),
+                Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold)
+            });
+            txtEmptyPath = new TextBox
+            {
+                Width = 310, Margin = new Padding(0, 4, 8, 0), BackColor = Color.FromArgb(248, 250, 252)
+            };
             txtEmptyPath.TextChanged += delegate { emptyScanned = false; btnEmptyDelete.Enabled = false; };
-            emptyTop.Controls.Add(txtEmptyPath);
-            btnBrowseFolder = new Button { Text = "Browse...", AutoSize = true };
+            emptyTopFlow.Controls.Add(txtEmptyPath);
+            btnBrowseFolder = new PillButton("Browse...", PillStyle.FrostedGray, 88, 28);
             btnBrowseFolder.Click += delegate
             {
                 using (var dlg = new FolderBrowserDialog())
@@ -1162,51 +2024,73 @@ namespace DeleteWin
                     if (dlg.ShowDialog(this) == DialogResult.OK) txtEmptyPath.Text = dlg.SelectedPath;
                 }
             };
-            emptyTop.Controls.Add(btnBrowseFolder);
-            btnUseDrive = new Button { Text = "Use Target Drive", AutoSize = true };
+            emptyTopFlow.Controls.Add(btnBrowseFolder);
+            btnUseDrive = new PillButton("Use Target Drive", PillStyle.SoftSky, 132, 28);
             btnUseDrive.Click += delegate
             {
                 var di = cboDrive.SelectedItem as DriveItem;
                 if (di != null) txtEmptyPath.Text = di.Root;
             };
-            emptyTop.Controls.Add(btnUseDrive);
-            chkRemoveRoot = new CheckBox { Text = "Remove target folder too if empty", AutoSize = true, Margin = new Padding(8, 4, 0, 0) };
+            emptyTopFlow.Controls.Add(btnUseDrive);
+            chkRemoveRoot = new CheckBox
+            {
+                Text = "Remove target folder too if empty", AutoSize = true, Margin = new Padding(6, 6, 0, 0)
+            };
             chkRemoveRoot.CheckedChanged += delegate { emptyScanned = false; btnEmptyDelete.Enabled = false; };
-            emptyTop.Controls.Add(chkRemoveRoot);
+            emptyTopFlow.Controls.Add(chkRemoveRoot);
+            emptyTop.Controls.Add(emptyTopFlow);
 
-            var gEmpty = new GroupBox { Text = "Empty & .INI-Only Folders to Remove (run Dry-Run Scan first)", Dock = DockStyle.Fill, Padding = new Padding(6) };
-            lstEmpty = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, Font = new Font("Consolas", 9f) };
+            var gEmpty = new RoundedCard("Empty & .INI-Only Folders to Remove (run Dry-Run Scan first)", UiTheme.DotAzure, false)
+            {
+                Dock = DockStyle.Fill
+            };
+            lstEmpty = new ListBox
+            {
+                Dock = DockStyle.Fill, HorizontalScrollbar = true, BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 9f), BackColor = Color.White, ForeColor = UiTheme.TextPrimary
+            };
             gEmpty.Controls.Add(lstEmpty);
 
-            var emptyButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(8, 6, 8, 0) };
-            btnEmptyScan = new Button { Text = "Scan Empty / .INI (Dry Run)", Width = 190, Height = 30 };
-            btnEmptyScan.Click += delegate { StartEmpty(true); };
-            btnEmptyDelete = new Button
+            var emptyButtons = new FlowLayoutPanel
             {
-                Text = "Remove Empty / .INI...", Width = 180, Height = 30, Enabled = false,
-                BackColor = Color.FromArgb(196, 43, 28), ForeColor = Color.White, FlatStyle = FlatStyle.Flat
+                Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(0, 10, 0, 0), BackColor = Color.Transparent
             };
+            btnEmptyScan = new PillButton("Scan Empty / .INI (Dry Run)", PillStyle.PrimaryAzure, 200, 34);
+            btnEmptyScan.Click += delegate { StartEmpty(true); };
+            btnEmptyDelete = new PillButton("Remove Empty / .INI...", PillStyle.DangerCoral, 184, 34) { Enabled = false };
             btnEmptyDelete.Click += delegate { StartEmpty(false); };
-            btnEmptyCancel = new Button { Text = "Cancel", Width = 100, Height = 30, Enabled = false };
+            btnEmptyCancel = new PillButton("Cancel", PillStyle.FrostedGray, 102, 34) { Enabled = false };
             btnEmptyCancel.Click += delegate { if (engine != null) engine.Cancel = true; };
             emptyButtons.Controls.AddRange(new Control[] { btnEmptyScan, btnEmptyDelete, btnEmptyCancel });
 
             tabEmpty.Controls.Add(gEmpty);
+            tabEmpty.Controls.Add(UiTheme.Spacer(8));
             tabEmpty.Controls.Add(emptyButtons);
             tabEmpty.Controls.Add(emptyTop);
 
             // ---- Tab 3: Desktop Collector
-            var tabDesktop = new TabPage("3. Desktop Collector");
-            var deskTop = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(6, 5, 6, 0) };
-            deskTop.Controls.Add(new Label { Text = "Desktop folder:", AutoSize = true, Margin = new Padding(0, 5, 4, 0) });
+            var tabDesktop = new Panel { BackColor = Color.Transparent, Visible = false };
+            var deskTop = new RoundedCard(null, Color.Empty, false)
+            {
+                Dock = DockStyle.Top, Height = 46, Padding = new Padding(12, 7, 12, 7)
+            };
+            var deskTopFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.Transparent, WrapContents = false
+            };
+            deskTopFlow.Controls.Add(new Label
+            {
+                Text = "Desktop folder:", AutoSize = true, Margin = new Padding(0, 6, 6, 0),
+                Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold)
+            });
             txtDesktopPath = new TextBox
             {
-                Width = 300,
+                Width = 280, Margin = new Padding(0, 4, 8, 0), BackColor = Color.FromArgb(248, 250, 252),
                 Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
             };
             txtDesktopPath.TextChanged += delegate { PreviewDesktop(false); };
-            deskTop.Controls.Add(txtDesktopPath);
-            btnDeskBrowse = new Button { Text = "Browse...", AutoSize = true };
+            deskTopFlow.Controls.Add(txtDesktopPath);
+            btnDeskBrowse = new PillButton("Browse...", PillStyle.FrostedGray, 88, 28);
             btnDeskBrowse.Click += delegate
             {
                 using (var dlg = new FolderBrowserDialog())
@@ -1216,46 +2100,63 @@ namespace DeleteWin
                     if (dlg.ShowDialog(this) == DialogResult.OK) txtDesktopPath.Text = dlg.SelectedPath;
                 }
             };
-            deskTop.Controls.Add(btnDeskBrowse);
-            btnMyDesktop = new Button { Text = "My Desktop", AutoSize = true };
+            deskTopFlow.Controls.Add(btnDeskBrowse);
+            btnMyDesktop = new PillButton("My Desktop", PillStyle.SoftSky, 106, 28);
             btnMyDesktop.Click += delegate
             {
                 txtDesktopPath.Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                 PreviewDesktop(true);
             };
-            deskTop.Controls.Add(btnMyDesktop);
+            deskTopFlow.Controls.Add(btnMyDesktop);
             lblDeskDest = new Label
             {
                 AutoSize = true,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 90, 158),
-                Margin = new Padding(10, 6, 0, 0),
+                Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(29, 78, 216),
+                Margin = new Padding(8, 6, 0, 0),
                 Text = "New folder: " + Rules.DesktopCollectionPrefix + DateTime.Now.ToString("yyyy-MM-dd")
             };
-            deskTop.Controls.Add(lblDeskDest);
+            deskTopFlow.Controls.Add(lblDeskDest);
+            deskTop.Controls.Add(deskTopFlow);
 
-            var deskLists = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(6) };
-            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56));
-            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44));
-            var gDeskCol = new GroupBox { Text = "Will be COLLECTED (Files moved; Folders ask confirmation)", Dock = DockStyle.Fill };
-            lstDeskCollect = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, Font = new Font("Consolas", 9f) };
+            var deskLists = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent
+            };
+            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55f));
+            deskLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
+            var gDeskCol = new RoundedCard("Will be COLLECTED (Files moved; Folders confirm)", UiTheme.DotAzure, false)
+            {
+                Dock = DockStyle.Fill, Margin = new Padding(0, 0, 7, 0)
+            };
+            lstDeskCollect = new ListBox
+            {
+                Dock = DockStyle.Fill, HorizontalScrollbar = true, BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 9f), BackColor = Color.White, ForeColor = UiTheme.TextPrimary
+            };
             gDeskCol.Controls.Add(lstDeskCollect);
-            var gDeskSkip = new GroupBox { Text = "Will be SKIPPED (Shortcuts & Past Collections)", Dock = DockStyle.Fill };
-            lstDeskSkip = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, Font = new Font("Consolas", 9f) };
+            var gDeskSkip = new RoundedCard("Will be SKIPPED (Shortcuts & Past Collections)", UiTheme.DotSafe, false)
+            {
+                Dock = DockStyle.Fill, Margin = new Padding(7, 0, 0, 0)
+            };
+            lstDeskSkip = new ListBox
+            {
+                Dock = DockStyle.Fill, HorizontalScrollbar = true, BorderStyle = BorderStyle.None,
+                Font = new Font("Consolas", 9f), BackColor = Color.White, ForeColor = UiTheme.TextPrimary
+            };
             gDeskSkip.Controls.Add(lstDeskSkip);
             deskLists.Controls.Add(gDeskCol, 0, 0);
             deskLists.Controls.Add(gDeskSkip, 1, 0);
 
-            var deskButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(8, 6, 8, 0) };
-            btnDeskScan = new Button { Text = "Scan Desktop", Width = 130, Height = 30 };
-            btnDeskScan.Click += delegate { PreviewDesktop(true); };
-            btnDeskCollect = new Button
+            var deskButtons = new FlowLayoutPanel
             {
-                Text = "Collect to Dated Folder...", Width = 190, Height = 30, Enabled = false,
-                BackColor = Color.FromArgb(0, 103, 192), ForeColor = Color.White, FlatStyle = FlatStyle.Flat
+                Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(0, 10, 0, 0), BackColor = Color.Transparent
             };
+            btnDeskScan = new PillButton("Scan Desktop", PillStyle.FrostedGray, 128, 34);
+            btnDeskScan.Click += delegate { PreviewDesktop(true); };
+            btnDeskCollect = new PillButton("Collect to Dated Folder...", PillStyle.PrimaryAzure, 198, 34) { Enabled = false };
             btnDeskCollect.Click += delegate { StartDesktopCollect(); };
-            btnDeskOpenLast = new Button { Text = "Open Collected Folder", Width = 170, Height = 30, Enabled = false };
+            btnDeskOpenLast = new PillButton("Open Collected Folder", PillStyle.SoftSky, 178, 34) { Enabled = false };
             btnDeskOpenLast.Click += delegate
             {
                 if (!string.IsNullOrEmpty(lastCollectedFolder) && Directory.Exists(lastCollectedFolder))
@@ -1264,17 +2165,21 @@ namespace DeleteWin
             deskButtons.Controls.AddRange(new Control[] { btnDeskScan, btnDeskCollect, btnDeskOpenLast });
 
             tabDesktop.Controls.Add(deskLists);
+            tabDesktop.Controls.Add(UiTheme.Spacer(8));
             tabDesktop.Controls.Add(deskButtons);
             tabDesktop.Controls.Add(deskTop);
 
             // ---- Tab 4: About
-            var tabAbout = new TabPage("4. About");
-            var aboutWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = SystemColors.Window };
+            var tabAbout = new Panel { BackColor = Color.Transparent, Visible = false };
+            var aboutWrap = new RoundedCard(null, Color.Empty, false)
+            {
+                Dock = DockStyle.Fill, Padding = new Padding(18)
+            };
 
             var picIcon = new PictureBox
             {
-                Location = new Point(16, 16), Size = new Size(64, 64),
-                SizeMode = PictureBoxSizeMode.Zoom
+                Location = new Point(22, 22), Size = new Size(64, 64),
+                SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White
             };
             try
             {
@@ -1287,38 +2192,48 @@ namespace DeleteWin
             }
             catch { }
 
-            var aboutRight = new Panel { Location = new Point(96, 12), Size = new Size(840, 260), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            var aboutRight = new Panel
+            {
+                Location = new Point(104, 18), Size = new Size(850, 265),
+                BackColor = Color.White, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
 
-            var titleRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0) };
+            var titleRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top, Height = 36, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0), BackColor = Color.White
+            };
             titleRow.Controls.Add(new Label
             {
                 Text = "Khalid's Old Windows Partition Cleaner", AutoSize = true,
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold), Margin = new Padding(0, 2, 10, 0)
+                Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = UiTheme.TextPrimary, Margin = new Padding(0, 2, 10, 0)
             });
             titleRow.Controls.Add(new Label
             {
                 Text = "STABLE RELEASE  |  v" + AppInfo.Version, AutoSize = true,
-                BackColor = Color.FromArgb(220, 252, 231), ForeColor = Color.FromArgb(22, 101, 52),
+                BackColor = Color.FromArgb(219, 234, 254), ForeColor = Color.FromArgb(29, 78, 216),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                Padding = new Padding(7, 4, 7, 4), Margin = new Padding(0, 4, 0, 0)
+                Padding = new Padding(9, 4, 9, 4), Margin = new Padding(0, 4, 0, 0)
             });
 
             var lblAboutDesc = new Label
             {
                 Dock = DockStyle.Top, Height = 44, Padding = new Padding(0, 4, 0, 0),
-                ForeColor = Color.FromArgb(64, 64, 64),
+                ForeColor = UiTheme.TextSecondary,
                 Text = "Safely removes Windows, Program Files, ProgramData, system leftovers, and profile caches from an inactive Windows partition while protecting your live system drive and personal/synced folders (Desktop, Documents, Pictures, Downloads, Music, Videos, Contacts, Saved Games, CrossDevice, OneDrive, and cloud sync roots)."
             };
 
-            var metaPanel = new TableLayoutPanel { Dock = DockStyle.Top, Height = 82, ColumnCount = 2, RowCount = 3, Padding = new Padding(0, 6, 0, 0) };
+            var metaPanel = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, Height = 86, ColumnCount = 2, RowCount = 3, Padding = new Padding(0, 6, 0, 0), BackColor = Color.White
+            };
             metaPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 148));
             metaPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            metaPanel.Controls.Add(new Label { Text = "Developer / Publisher:", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 4, 0, 0) }, 0, 0);
-            metaPanel.Controls.Add(new Label { Text = AppInfo.Author, AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Margin = new Padding(0, 3, 0, 0) }, 1, 0);
+            metaPanel.Controls.Add(new Label { Text = "Developer / Publisher:", AutoSize = true, ForeColor = UiTheme.TextSecondary, Margin = new Padding(0, 4, 0, 0) }, 0, 0);
+            metaPanel.Controls.Add(new Label { Text = AppInfo.Author, AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = UiTheme.TextPrimary, Margin = new Padding(0, 3, 0, 0) }, 1, 0);
 
-            metaPanel.Controls.Add(new Label { Text = "Contact / Support:", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 5, 0, 0) }, 0, 1);
-            var contactRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0) };
-            var lnkContact = new LinkLabel { Text = AppInfo.Contact, AutoSize = true, Margin = new Padding(0, 4, 10, 0) };
+            metaPanel.Controls.Add(new Label { Text = "Contact / Support:", AutoSize = true, ForeColor = UiTheme.TextSecondary, Margin = new Padding(0, 6, 0, 0) }, 0, 1);
+            var contactRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0), BackColor = Color.White };
+            var lnkContact = new LinkLabel { Text = AppInfo.Contact, AutoSize = true, LinkColor = Color.FromArgb(37, 99, 235), Margin = new Padding(0, 5, 10, 0) };
             lnkContact.LinkClicked += delegate
             {
                 try { Process.Start("mailto:" + AppInfo.Contact); }
@@ -1328,7 +2243,7 @@ namespace DeleteWin
                     MessageBox.Show(this, "Contact email copied to clipboard:\r\n" + AppInfo.Contact, "Contact", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
-            var btnCopyEmail = new Button { Text = "Copy Email", AutoSize = true, Height = 23, Margin = new Padding(0, 1, 0, 0) };
+            var btnCopyEmail = new PillButton("Copy Email", PillStyle.SoftSky, 92, 24);
             btnCopyEmail.Click += delegate
             {
                 try { Clipboard.SetText(AppInfo.Contact); lblStatus.Text = "Copied contact email: " + AppInfo.Contact; }
@@ -1338,15 +2253,15 @@ namespace DeleteWin
             contactRow.Controls.Add(btnCopyEmail);
             metaPanel.Controls.Add(contactRow, 1, 1);
 
-            metaPanel.Controls.Add(new Label { Text = "Release Info:", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 4, 0, 0) }, 0, 2);
+            metaPanel.Controls.Add(new Label { Text = "Release Info:", AutoSize = true, ForeColor = UiTheme.TextSecondary, Margin = new Padding(0, 4, 0, 0) }, 0, 2);
             metaPanel.Controls.Add(new Label
             {
                 Text = AppInfo.Copyright + "   |   File Version: " + AppInfo.FileVer + "   |   Channel: " + AppInfo.Channel,
-                AutoSize = true, ForeColor = Color.FromArgb(64, 64, 64), Margin = new Padding(0, 4, 0, 0)
+                AutoSize = true, ForeColor = UiTheme.TextSecondary, Margin = new Padding(0, 4, 0, 0)
             }, 1, 2);
 
-            var aboutBtns = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 38, Padding = new Padding(0, 6, 0, 0) };
-            var btnOpenLogs = new Button { Text = "Open Logs Folder", Width = 140, Height = 28 };
+            var aboutBtns = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(0, 8, 0, 0), BackColor = Color.White };
+            var btnOpenLogs = new PillButton("Open Logs Folder", PillStyle.FrostedGray, 142, 30);
             btnOpenLogs.Click += delegate
             {
                 try
@@ -1357,35 +2272,31 @@ namespace DeleteWin
                 }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Open Logs", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
-            var btnOpenAppDir = new Button { Text = "Open App Folder", Width = 140, Height = 28 };
+            var btnOpenAppDir = new PillButton("Open App Folder", PillStyle.FrostedGray, 138, 30);
             btnOpenAppDir.Click += delegate
             {
                 try { Process.Start("explorer.exe", "\"" + Path.GetDirectoryName(Application.ExecutablePath) + "\""); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Open App Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
-            aboutBtns.Controls.Add(btnOpenLogs);
-            aboutBtns.Controls.Add(btnOpenAppDir);
-            var btnGitHub = new Button { Text = "GitHub Project", Width = 140, Height = 28 };
+            var btnGitHub = new PillButton("GitHub Project", PillStyle.FrostedGray, 132, 30);
             btnGitHub.Click += delegate
             {
                 try { Process.Start(AppInfo.ProjectUrl); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "GitHub Project", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
-            aboutBtns.Controls.Add(btnGitHub);
-            var btnWebsite = new Button { Text = "Project Website", Width = 140, Height = 28 };
+            var btnWebsite = new PillButton("Project Website", PillStyle.PrimaryAzure, 138, 30);
             btnWebsite.Click += delegate
             {
                 try { Process.Start(AppInfo.WebsiteUrl); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Project Website", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
-            aboutBtns.Controls.Add(btnWebsite);
-            var btnSponsorAbout = new Button { Text = "Sponsor / Partner", Width = 140, Height = 28 };
+            var btnSponsorAbout = new PillButton("Sponsor / Partner", PillStyle.SoftSky, 144, 30);
             btnSponsorAbout.Click += delegate
             {
                 try { Process.Start(AppInfo.SponsorUrl); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Sponsor / Partner", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
-            aboutBtns.Controls.Add(btnSponsorAbout);
+            aboutBtns.Controls.AddRange(new Control[] { btnOpenLogs, btnOpenAppDir, btnGitHub, btnWebsite, btnSponsorAbout });
 
             aboutRight.Controls.Add(aboutBtns);
             aboutRight.Controls.Add(metaPanel);
@@ -1396,32 +2307,102 @@ namespace DeleteWin
             aboutWrap.Controls.Add(aboutRight);
             tabAbout.Controls.Add(aboutWrap);
 
-            tabs.TabPages.Add(tabPartition);
-            tabs.TabPages.Add(tabEmpty);
-            tabs.TabPages.Add(tabDesktop);
-            tabs.TabPages.Add(tabAbout);
+            tabPages = new Panel[] { tabPartition, tabEmpty, tabDesktop, tabAbout };
+            foreach (var pg in tabPages)
+            {
+                pg.SetBounds(0, 0, tabHost.ClientSize.Width, tabHost.ClientSize.Height);
+                tabHost.Controls.Add(pg);
+            }
+            activeTabPanel = tabPartition;
+            tabHost.Resize += delegate
+            {
+                foreach (var pg in tabPages)
+                    pg.SetBounds(pg == activeTabPanel ? tabSlideOffset : 0, 0, tabHost.ClientSize.Width, tabHost.ClientSize.Height);
+            };
 
-            bar = new ProgressBar { Dock = DockStyle.Top, Height = 18, Style = ProgressBarStyle.Blocks };
-            lblStatus = new Label { Dock = DockStyle.Top, Height = 24, Padding = new Padding(8, 4, 0, 0), Text = "Select a drive, then run a dry-run scan." };
+            tabAnimTimer = new System.Windows.Forms.Timer { Interval = 16 };
+            tabAnimTimer.Tick += delegate
+            {
+                if (activeTabPanel == null) { tabAnimTimer.Stop(); return; }
+                tabSlideOffset = (int)(tabSlideOffset * 0.60f);
+                if (Math.Abs(tabSlideOffset) <= 1)
+                {
+                    tabSlideOffset = 0;
+                    tabAnimTimer.Stop();
+                }
+                activeTabPanel.SetBounds(tabSlideOffset, 0, tabHost.ClientSize.Width, tabHost.ClientSize.Height);
+            };
+
+            tabs.SelectedIndexChanged += delegate
+            {
+                int idx = tabs.SelectedIndex;
+                for (int i = 0; i < tabPages.Length; i++)
+                    tabPages[i].Visible = (i == idx);
+                activeTabPanel = tabPages[idx];
+                tabSlideOffset = 18;
+                activeTabPanel.SetBounds(tabSlideOffset, 0, tabHost.ClientSize.Width, tabHost.ClientSize.Height);
+                tabAnimTimer.Start();
+            };
+
+            // ---- Progress Bar, Status Line, Dark Rounded Log Console & Sponsor Banner
+            bar = new SmoothProgressBar();
+            lblStatus = new Label
+            {
+                Dock = DockStyle.Top, Height = 24, Padding = new Padding(2, 4, 0, 0),
+                BackColor = Color.Transparent, ForeColor = UiTheme.TextSecondary,
+                Text = "Select a drive, then run a dry-run scan."
+            };
+
+            var logCard = new RoundedCard(null, Color.Empty, true)
+            {
+                Dock = DockStyle.Fill, Padding = new Padding(12, 10, 12, 10), CornerRadius = 11f
+            };
             txtLog = new TextBox
             {
                 Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Both, WordWrap = false,
-                ReadOnly = true, Font = new Font("Consolas", 9f), BackColor = Color.FromArgb(30, 30, 30),
-                ForeColor = Color.Gainsboro
+                ReadOnly = true, BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9.2f),
+                BackColor = UiTheme.TerminalBg, ForeColor = Color.FromArgb(226, 232, 240)
             };
+            logCard.Controls.Add(txtLog);
 
             var banner = new SponsorBanner();
 
-            Controls.Add(txtLog);
+            Controls.Add(logCard);
             Controls.Add(banner);
             Controls.Add(lblStatus);
             Controls.Add(bar);
+            Controls.Add(UiTheme.Spacer(8));
+            Controls.Add(tabHost);
+            Controls.Add(UiTheme.Spacer(10));
             Controls.Add(tabs);
+            Controls.Add(UiTheme.Spacer(10));
             Controls.Add(lblWarn);
+            Controls.Add(UiTheme.Spacer(8));
             Controls.Add(topWrap);
 
             LoadDrives();
             PreviewDesktop(false);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            Rectangle rc = ClientRectangle;
+            if (rc.Width <= 0 || rc.Height <= 0) { base.OnPaintBackground(e); return; }
+            Graphics g = e.Graphics;
+            using (var bg = new LinearGradientBrush(rc, UiTheme.BgTop, UiTheme.BgBottom, 118f))
+            {
+                var cb = new ColorBlend(3);
+                cb.Colors = new Color[] { UiTheme.BgTop, UiTheme.BgMid, UiTheme.BgBottom };
+                cb.Positions = new float[] { 0f, 0.52f, 1f };
+                bg.InterpolationColors = cb;
+                g.FillRectangle(bg, rc);
+            }
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var arcPen = new Pen(Color.FromArgb(35, 147, 197, 253), 1.4f))
+            {
+                g.DrawArc(arcPen, rc.Width * 0.28f, -180f, rc.Width * 0.85f, rc.Height * 0.95f, 115f, 130f);
+                g.DrawArc(arcPen, -160f, rc.Height * 0.25f, rc.Width * 0.72f, rc.Height * 0.95f, -35f, 115f);
+            }
         }
 
         void LoadDrives()
@@ -1509,7 +2490,7 @@ namespace DeleteWin
             if (!dry)
             {
                 deleteStart = DateTime.Now;
-                lblTimer.ForeColor = Color.FromArgb(196, 43, 28);
+                lblTimer.VisualState = TimerVisualState.Active;
                 lblTimer.Text = "00:00:00";
                 clock.Start();
             }
@@ -1555,7 +2536,7 @@ namespace DeleteWin
         void Finished(bool dry, string root, Stats s, Exception error, int chkExit, string chkVol)
         {
             bar.Style = ProgressBarStyle.Blocks;
-            bar.Value = 0;
+            bar.Value = error == null && !engine.Cancel ? 100 : 0;
             SetBusy(false);
             string summary;
             if (error != null) summary = "Error: " + error.Message;
@@ -1573,7 +2554,7 @@ namespace DeleteWin
                 clock.Stop();
                 TimeSpan total = DateTime.Now - deleteStart;
                 lblTimer.Text = total.ToString(@"hh\:mm\:ss");
-                lblTimer.ForeColor = Color.ForestGreen;
+                lblTimer.VisualState = TimerVisualState.Completed;
                 MessageBox.Show(this, summary + "\r\n\r\nTotal time: " + total.ToString(@"hh\:mm\:ss"),
                     "Delete finished", MessageBoxButtons.OK,
                     error != null || s == null || s.Errors > 0 || chkExit >= 3 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
@@ -1646,7 +2627,7 @@ namespace DeleteWin
             OpenLogFile("chkdsk_");
             SetBusy(true);
             deleteStart = DateTime.Now;
-            lblTimer.ForeColor = Color.FromArgb(196, 43, 28);
+            lblTimer.VisualState = TimerVisualState.Active;
             lblTimer.Text = "00:00:00";
             clock.Start();
             bar.Style = ProgressBarStyle.Marquee;
@@ -1669,12 +2650,12 @@ namespace DeleteWin
                 BeginInvoke((Action)delegate
                 {
                     bar.Style = ProgressBarStyle.Blocks;
-                    bar.Value = 0;
+                    bar.Value = error == null && !engine.Cancel ? 100 : 0;
                     SetBusy(false);
                     clock.Stop();
                     TimeSpan total = DateTime.Now - deleteStart;
                     lblTimer.Text = total.ToString(@"hh\:mm\:ss");
-                    lblTimer.ForeColor = Color.ForestGreen;
+                    lblTimer.VisualState = TimerVisualState.Completed;
                     string summary;
                     if (error != null) summary = "Error: " + error.Message;
                     else if (engine.Cancel) summary = "CHKDSK " + vol + " /F CANCELLED.";
@@ -1780,7 +2761,7 @@ namespace DeleteWin
             if (!dry)
             {
                 deleteStart = DateTime.Now;
-                lblTimer.ForeColor = Color.FromArgb(196, 43, 28);
+                lblTimer.VisualState = TimerVisualState.Active;
                 lblTimer.Text = "00:00:00";
                 clock.Start();
             }
@@ -1826,7 +2807,7 @@ namespace DeleteWin
         void FinishedEmpty(bool dry, string targetPath, Stats s, List<EmptyCandidate> found, Exception error, int chkExit, string chkVol)
         {
             bar.Style = ProgressBarStyle.Blocks;
-            bar.Value = 0;
+            bar.Value = error == null && !engine.Cancel ? 100 : 0;
             SetBusy(false);
 
             long count = found != null ? found.Count : 0;
@@ -1871,7 +2852,7 @@ namespace DeleteWin
                 clock.Stop();
                 TimeSpan total = DateTime.Now - deleteStart;
                 lblTimer.Text = total.ToString(@"hh\:mm\:ss");
-                lblTimer.ForeColor = Color.ForestGreen;
+                lblTimer.VisualState = TimerVisualState.Completed;
                 MessageBox.Show(this, summary + "\r\n\r\nTotal time: " + total.ToString(@"hh\:mm\:ss"),
                     "Remove finished", MessageBoxButtons.OK,
                     error != null || s == null || s.Errors > 0 || chkExit >= 3 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
@@ -1900,24 +2881,26 @@ namespace DeleteWin
                 f.Text = "Confirm Folder Move (" + index + " of " + total + ")";
                 f.FormBorderStyle = FormBorderStyle.FixedDialog;
                 f.StartPosition = FormStartPosition.CenterParent;
-                f.ClientSize = new Size(540, 175);
+                f.ClientSize = new Size(548, 182);
                 f.MaximizeBox = false;
                 f.MinimizeBox = false;
                 f.Font = Font;
+                f.BackColor = UiTheme.BgMid;
+                f.ForeColor = UiTheme.TextPrimary;
 
                 string name = Path.GetFileName(folderPath);
                 var lbl = new Label
                 {
-                    Left = 14, Top = 14, Width = 512, Height = 104,
+                    Left = 16, Top = 14, Width = 516, Height = 104,
                     Text = "Move this Desktop folder into  " + destFolderName + " ?\r\n\r\n" +
                            "Folder: " + name + "\r\n" +
                            "Path:   " + folderPath
                 };
-                var bMove = new Button { Text = "Move Folder", Left = 14, Top = 130, Width = 96, Height = 30 };
-                var bMoveAll = new Button { Text = "Move All", Left = 116, Top = 130, Width = 86, Height = 30 };
-                var bSkip = new Button { Text = "Skip Folder", Left = 208, Top = 130, Width = 94, Height = 30 };
-                var bSkipAll = new Button { Text = "Skip All", Left = 308, Top = 130, Width = 86, Height = 30 };
-                var bCancel = new Button { Text = "Cancel", Left = 430, Top = 130, Width = 96, Height = 30, DialogResult = DialogResult.Cancel };
+                var bMove = new PillButton("Move Folder", PillStyle.PrimaryAzure, 102, 32) { Left = 14, Top = 134 };
+                var bMoveAll = new PillButton("Move All", PillStyle.SoftSky, 90, 32) { Left = 122, Top = 134 };
+                var bSkip = new PillButton("Skip Folder", PillStyle.FrostedGray, 98, 32) { Left = 218, Top = 134 };
+                var bSkipAll = new PillButton("Skip All", PillStyle.FrostedGray, 88, 32) { Left = 322, Top = 134 };
+                var bCancel = new PillButton("Cancel", PillStyle.FrostedGray, 96, 32) { Left = 436, Top = 134, DialogResult = DialogResult.Cancel };
 
                 FolderChoice choice = FolderChoice.Cancel;
                 bMove.Click += delegate { choice = FolderChoice.MoveOne; f.DialogResult = DialogResult.OK; };
@@ -2081,7 +3064,7 @@ namespace DeleteWin
             OpenLogFile("desktop_collect_");
             SetBusy(true);
             deleteStart = DateTime.Now;
-            lblTimer.ForeColor = Color.FromArgb(196, 43, 28);
+            lblTimer.VisualState = TimerVisualState.Active;
             lblTimer.Text = "00:00:00";
             clock.Start();
             bar.Style = ProgressBarStyle.Marquee;
@@ -2113,12 +3096,12 @@ namespace DeleteWin
         void FinishedDesktopCollect(string destFolderPath, Stats s, Exception error)
         {
             bar.Style = ProgressBarStyle.Blocks;
-            bar.Value = 0;
+            bar.Value = error == null && !engine.Cancel ? 100 : 0;
             SetBusy(false);
             clock.Stop();
             TimeSpan total = DateTime.Now - deleteStart;
             lblTimer.Text = total.ToString(@"hh\:mm\:ss");
-            lblTimer.ForeColor = Color.ForestGreen;
+            lblTimer.VisualState = TimerVisualState.Completed;
 
             if (Directory.Exists(destFolderPath))
                 lastCollectedFolder = destFolderPath;
@@ -2249,11 +3232,12 @@ namespace DeleteWin
             using (var f = new Form())
             {
                 f.Text = title; f.FormBorderStyle = FormBorderStyle.FixedDialog; f.StartPosition = FormStartPosition.CenterParent;
-                f.ClientSize = new Size(440, 170); f.MaximizeBox = false; f.MinimizeBox = false; f.Font = Font;
-                var l = new Label { Text = text, Left = 12, Top = 12, Width = 416, Height = 80 };
-                var t = new TextBox { Left = 12, Top = 96, Width = 416 };
-                var ok = new Button { Text = "Delete", Left = 262, Top = 130, Width = 80, DialogResult = DialogResult.OK };
-                var cancel = new Button { Text = "Cancel", Left = 348, Top = 130, Width = 80, DialogResult = DialogResult.Cancel };
+                f.ClientSize = new Size(456, 182); f.MaximizeBox = false; f.MinimizeBox = false; f.Font = Font;
+                f.BackColor = UiTheme.BgMid; f.ForeColor = UiTheme.TextPrimary;
+                var l = new Label { Text = text, Left = 14, Top = 14, Width = 428, Height = 82 };
+                var t = new TextBox { Left = 14, Top = 100, Width = 428, BackColor = Color.White };
+                var ok = new PillButton("Delete", PillStyle.DangerCoral, 92, 32) { Left = 250, Top = 136, DialogResult = DialogResult.OK };
+                var cancel = new PillButton("Cancel", PillStyle.FrostedGray, 92, 32) { Left = 350, Top = 136, DialogResult = DialogResult.Cancel };
                 f.Controls.AddRange(new Control[] { l, t, ok, cancel });
                 f.AcceptButton = ok; f.CancelButton = cancel;
                 return f.ShowDialog(this) == DialogResult.OK ? t.Text : null;
@@ -2261,27 +3245,50 @@ namespace DeleteWin
         }
     }
 
-    // ---------------------------------------------------------------- Sponsor Banner
+    // ---------------------------------------------------------------- Sponsor Banner (v1.5.0 Rounded Cerulean-Azure Skin)
     class SponsorBanner : Control
     {
         bool hover;
         bool hoverSponsor;
+        float hoverT;
+        System.Windows.Forms.Timer animTimer;
         RectangleF sponsorHitRect = RectangleF.Empty;
 
         public SponsorBanner()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
             Dock = DockStyle.Bottom;
-            Height = 68;
+            Height = 82;
             Cursor = Cursors.Hand;
+
+            animTimer = new System.Windows.Forms.Timer { Interval = 16 };
+            animTimer.Tick += delegate
+            {
+                float target = hover ? 1f : 0f;
+                hoverT += (target - hoverT) * 0.25f;
+                if (Math.Abs(target - hoverT) < 0.015f)
+                {
+                    hoverT = target;
+                    animTimer.Stop();
+                }
+                Invalidate();
+            };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null) { animTimer.Dispose(); animTimer = null; }
+            base.Dispose(disposing);
         }
 
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
             hover = true;
-            Invalidate();
+            if (animTimer != null && !animTimer.Enabled) animTimer.Start();
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -2296,7 +3303,7 @@ namespace DeleteWin
             base.OnMouseLeave(e);
             hover = false;
             hoverSponsor = false;
-            Invalidate();
+            if (animTimer != null && !animTimer.Enabled) animTimer.Start();
         }
 
         protected override void OnMouseClick(MouseEventArgs e)
@@ -2317,125 +3324,141 @@ namespace DeleteWin
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            Rectangle rc = ClientRectangle;
-            if (rc.Width <= 0 || rc.Height <= 0) return;
+            RectangleF card = new RectangleF(1f, 8f, Width - 3f, Height - 10f);
+            if (card.Width <= 10f || card.Height <= 10f) return;
 
-            // Cosmic dark-navy to deep-violet full-width background
-            using (var bg = new LinearGradientBrush(rc, Color.FromArgb(11, 16, 32), Color.FromArgb(31, 23, 66), 12f))
+            // Soft drop shadow beneath rounded banner card
+            RectangleF sh = new RectangleF(card.X, card.Y + 2f, card.Width, card.Height);
+            using (GraphicsPath sp = UiTheme.RoundedRect(sh, 13f))
+            using (var sb = new SolidBrush(Color.FromArgb(30, 15, 23, 42)))
+                g.FillPath(sb, sp);
+
+            using (GraphicsPath cardPath = UiTheme.RoundedRect(card, 13f))
             {
-                var blend = new ColorBlend(3);
-                blend.Colors = new[] { Color.FromArgb(11, 16, 32), Color.FromArgb(20, 30, 60), Color.FromArgb(31, 23, 66) };
-                blend.Positions = new[] { 0f, 0.55f, 1f };
-                bg.InterpolationColors = blend;
-                g.FillRectangle(bg, rc);
+                using (var bg = new LinearGradientBrush(card, Color.FromArgb(8, 22, 50), Color.FromArgb(37, 118, 232), 10f))
+                {
+                    var blend = new ColorBlend(4);
+                    blend.Colors = new Color[]
+                    {
+                        Color.FromArgb(8, 20, 46),
+                        Color.FromArgb(17, 50, 110),
+                        UiTheme.Lerp(Color.FromArgb(29, 88, 190), Color.FromArgb(37, 99, 235), hoverT),
+                        UiTheme.Lerp(Color.FromArgb(46, 134, 238), Color.FromArgb(56, 189, 248), hoverT)
+                    };
+                    blend.Positions = new float[] { 0f, 0.45f, 0.78f, 1f };
+                    bg.InterpolationColors = blend;
+                    g.FillPath(bg, cardPath);
+                }
+
+                Region oldClip = g.Clip;
+                g.SetClip(cardPath, CombineMode.Intersect);
+
+                // Luminous planet/orbital light rings on right half (matching v1.5.0 mockup)
+                float planetCx = card.Right - 270f;
+                float planetCy = card.Y + card.Height * 0.54f;
+                using (var glow = new SolidBrush(Color.FromArgb((int)(28 + hoverT * 18), 125, 211, 252)))
+                    g.FillEllipse(glow, planetCx - 65f, planetCy - 65f, 130f, 130f);
+                using (var ring1 = new Pen(Color.FromArgb((int)(70 + hoverT * 30), 186, 230, 253), 1.4f))
+                using (var ring2 = new Pen(Color.FromArgb(42, 224, 242, 254), 1.1f))
+                {
+                    var st = g.Save();
+                    g.TranslateTransform(planetCx, planetCy);
+                    g.RotateTransform(-18f);
+                    g.DrawEllipse(ring1, -110f, -26f, 220f, 52f);
+                    g.DrawEllipse(ring2, -142f, -36f, 284f, 72f);
+                    g.Restore(st);
+                    g.DrawEllipse(ring2, planetCx - 44f, planetCy - 44f, 88f, 88f);
+                }
+
+                g.Clip = oldClip;
+
+                using (var borderPen = new Pen(UiTheme.Lerp(Color.FromArgb(96, 165, 250), Color.FromArgb(147, 197, 253), hoverT), 1.2f))
+                    g.DrawPath(borderPen, cardPath);
             }
 
-            // Subtle decorative orbital arcs
-            using (var arcPen = new Pen(Color.FromArgb(30, 56, 189, 248), 1.2f))
-            {
-                g.DrawArc(arcPen, -20, -28, 170, 120, -20, 140);
-                g.DrawArc(arcPen, rc.Width - 260, -40, 300, 145, 110, 145);
-            }
-
-            // Top glowing hairline
-            using (var topPen = new Pen(hover ? Color.FromArgb(99, 102, 241) : Color.FromArgb(79, 70, 229), 2f))
-                g.DrawLine(topPen, 0, 1, rc.Width, 1);
-
-            // Left circular glowing orbital "A" emblem
-            RectangleF orb = new RectangleF(16f, 13f, 42f, 42f);
-            using (var glowBrush = new SolidBrush(Color.FromArgb(hover ? 75 : 48, 56, 189, 248)))
+            // Left glowing cyan Antigravity "A" emblem
+            RectangleF orb = new RectangleF(card.X + 16f, card.Y + (card.Height - 44f) / 2f, 44f, 44f);
+            using (var glowBrush = new SolidBrush(Color.FromArgb((int)(55 + hoverT * 35), 56, 189, 248)))
                 g.FillEllipse(glowBrush, orb.X - 4f, orb.Y - 4f, orb.Width + 8f, orb.Height + 8f);
-            using (var orbBrush = new LinearGradientBrush(orb, Color.FromArgb(56, 189, 248), Color.FromArgb(79, 70, 229), 45f))
+            using (var orbBrush = new LinearGradientBrush(orb, Color.FromArgb(56, 189, 248), Color.FromArgb(37, 99, 235), 45f))
                 g.FillEllipse(orbBrush, orb);
-            using (var orbPen = new Pen(Color.FromArgb(140, 186, 230, 253), 1.3f))
+            using (var orbPen = new Pen(Color.FromArgb(175, 224, 242, 254), 1.3f))
                 g.DrawEllipse(orbPen, orb);
-            using (var ringPen = new Pen(Color.FromArgb(115, 224, 242, 254), 1.2f))
+            using (var ringPen = new Pen(Color.FromArgb(140, 224, 242, 254), 1.2f))
             {
                 var st = g.Save();
                 g.TranslateTransform(orb.X + orb.Width / 2f, orb.Y + orb.Height / 2f);
                 g.RotateTransform(-22f);
-                g.DrawEllipse(ringPen, -19f, -6.5f, 38f, 13f);
+                g.DrawEllipse(ringPen, -19.5f, -6.5f, 39f, 13f);
                 g.Restore(st);
             }
             using (var af = new Font("Segoe UI", 15f, FontStyle.Bold))
             using (var sfCenter = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                 g.DrawString("A", af, Brushes.White, new RectangleF(orb.X, orb.Y + 0.5f, orb.Width, orb.Height), sfCenter);
 
-            // Right CTA button + "Sponsor this space" mini-link
-            float btnW = 154f, btnH = 30f;
-            float btnX = rc.Width - btnW - 18f;
-            float btnY = 10f;
+            // Right frosted white full-pill CTA button + "Sponsor this space" mini-link
+            float btnW = 158f, btnH = 32f;
+            float btnX = card.Right - btnW - 20f;
+            float btnY = card.Y + 11f;
             RectangleF ctaRect = new RectangleF(btnX, btnY, btnW, btnH);
-            using (GraphicsPath ctaPath = RoundedRect(ctaRect, 7f))
+            using (GraphicsPath ctaPath = UiTheme.RoundedRect(ctaRect, btnH / 2f))
             {
-                Color c1 = hover && !hoverSponsor ? Color.FromArgb(99, 102, 241) : Color.FromArgb(79, 70, 229);
-                Color c2 = hover && !hoverSponsor ? Color.FromArgb(56, 189, 248) : Color.FromArgb(14, 165, 233);
-                using (var ctaBrush = new LinearGradientBrush(ctaRect, c1, c2, 0f))
+                Color c1 = (hover && !hoverSponsor) ? Color.White : Color.FromArgb(241, 248, 255);
+                Color c2 = (hover && !hoverSponsor) ? Color.FromArgb(224, 242, 254) : Color.FromArgb(226, 238, 252);
+                using (var ctaBrush = new LinearGradientBrush(ctaRect, c1, c2, 90f))
                     g.FillPath(ctaBrush, ctaPath);
-                using (var ctaBorder = new Pen(Color.FromArgb(90, 255, 255, 255), 1f))
+                using (var ctaBorder = new Pen(Color.White, 1.1f))
                     g.DrawPath(ctaBorder, ctaPath);
             }
-            using (var cf = new Font("Segoe UI", 9f, FontStyle.Bold))
+            using (var cf = new Font("Segoe UI Semibold", 9f, FontStyle.Bold))
+            using (var cfb = new SolidBrush(Color.FromArgb(15, 23, 42)))
             using (var sfCenter = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString("Try Antigravity  \u2192", cf, Brushes.White, ctaRect, sfCenter);
+                g.DrawString("Try Antigravity  \u2192", cf, cfb, ctaRect, sfCenter);
 
-            using (var mf = new Font("Segoe UI", 7.8f, FontStyle.Underline))
-            using (var mb = new SolidBrush(hoverSponsor ? Color.FromArgb(186, 230, 253) : Color.FromArgb(148, 163, 184)))
+            using (var mf = new Font("Segoe UI", 7.8f, hoverSponsor ? FontStyle.Underline : FontStyle.Regular))
+            using (var mb = new SolidBrush(hoverSponsor ? Color.White : Color.FromArgb(219, 234, 254)))
             {
                 string stext = "Sponsor this space";
                 SizeF ssz = g.MeasureString(stext, mf);
-                sponsorHitRect = new RectangleF(ctaRect.Right - ssz.Width - 2f, ctaRect.Bottom + 4f, ssz.Width + 4f, ssz.Height + 2f);
-                g.DrawString(stext, mf, mb, sponsorHitRect.X + 2f, sponsorHitRect.Y);
+                float sx = ctaRect.X + (ctaRect.Width - ssz.Width) / 2f;
+                sponsorHitRect = new RectangleF(sx - 2f, ctaRect.Bottom + 4f, ssz.Width + 4f, ssz.Height + 2f);
+                g.DrawString(stext, mf, mb, sx, sponsorHitRect.Y);
             }
 
-            // Center text area: pill badge + headline + subtitle
-            float textX = orb.Right + 14f;
-            float textMaxW = Math.Max(120f, ctaRect.Left - textX - 16f);
+            // Center text area: frosted pill badge + headline + subtitle
+            float textX = orb.Right + 16f;
+            float textMaxW = Math.Max(120f, ctaRect.Left - textX - 18f);
 
-            using (var pf = new Font("Segoe UI", 7f, FontStyle.Bold))
+            using (var pf = new Font("Segoe UI", 6.8f, FontStyle.Bold))
             {
                 string pill = "FEATURED SPONSOR";
                 SizeF psz = g.MeasureString(pill, pf);
-                RectangleF pillRc = new RectangleF(textX, 11f, psz.Width + 12f, 17f);
-                using (GraphicsPath pp = RoundedRect(pillRc, 8f))
-                using (var pb = new SolidBrush(Color.FromArgb(58, 99, 102, 241)))
-                using (var ppen = new Pen(Color.FromArgb(110, 165, 180, 252), 1f))
+                RectangleF pillRc = new RectangleF(textX, card.Y + 9f, psz.Width + 14f, 17f);
+                using (GraphicsPath pp = UiTheme.RoundedRect(pillRc, 8.5f))
+                using (var pb = new SolidBrush(Color.FromArgb(55, 147, 197, 253)))
+                using (var ppen = new Pen(Color.FromArgb(115, 191, 219, 254), 1f))
                 {
                     g.FillPath(pb, pp);
                     g.DrawPath(ppen, pp);
                 }
-                using (var ptb = new SolidBrush(Color.FromArgb(199, 210, 254)))
-                    g.DrawString(pill, pf, ptb, pillRc.X + 6f, pillRc.Y + 2f);
-
-                using (var hf = new Font("Segoe UI", 10.5f, FontStyle.Bold))
-                using (var sfEllipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-                {
-                    float headX = pillRc.Right + 10f;
-                    float headW = Math.Max(40f, ctaRect.Left - headX - 14f);
-                    g.DrawString("Google Antigravity \u2014 The Agentic AI IDE", hf, Brushes.White,
-                        new RectangleF(headX, 9f, headW, 22f), sfEllipsis);
-                }
+                using (var ptb = new SolidBrush(Color.FromArgb(224, 242, 254)))
+                    g.DrawString(pill, pf, ptb, pillRc.X + 7f, pillRc.Y + 2f);
             }
 
-            using (var subf = new Font("Segoe UI", 8.5f))
-            using (var subb = new SolidBrush(Color.FromArgb(203, 213, 225)))
+            using (var hf = new Font("Segoe UI", 11f, FontStyle.Bold))
             using (var sfEllipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
-                g.DrawString("Build, plan & ship faster with autonomous multi-agent coding workflows  \u2022  antigravity.google",
-                    subf, subb, new RectangleF(textX, 36f, textMaxW, 20f), sfEllipsis);
+                g.DrawString("Google Antigravity \u2014 The Agentic AI IDE", hf, Brushes.White,
+                    new RectangleF(textX, card.Y + 28f, textMaxW, 22f), sfEllipsis);
             }
-        }
 
-        static GraphicsPath RoundedRect(RectangleF r, float radius)
-        {
-            float d = radius * 2f;
-            var path = new GraphicsPath();
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
+            using (var subf = new Font("Segoe UI", 8.4f))
+            using (var subb = new SolidBrush(Color.FromArgb(219, 234, 254)))
+            using (var sfEllipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+            {
+                g.DrawString("Build, deploy & ship faster with next-gen autonomous multi-agent AI workflows  \u2022  antigravity.google",
+                    subf, subb, new RectangleF(textX, card.Y + 50f, textMaxW, 18f), sfEllipsis);
+            }
         }
     }
 

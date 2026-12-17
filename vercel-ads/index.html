@@ -3,20 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Old Windows Partition Cleaner v1.4.0 — Free Windows 10/11 Disk Cleanup Utility</title>
+  <title>Old Windows Partition Cleaner v1.5.0 — Free Windows 10/11 Disk Cleanup Utility</title>
   <meta name="description" content="Safely reclaim gigabytes from an old (non-running) Windows partition without risking your live C: drive or losing Desktop, Documents, Pictures, CrossDevice, or OneDrive files." />
-  <link rel="icon" type="image/png" href="assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #060913;
-      --surface: #0d1424;
-      --surface-2: #111b30;
-      --border: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --blue: #38bdf8;
-      --indigo: #6366f1;
+      color-scheme: light;
+      --bg-top: #e8f3ff;
+      --bg-mid: #f3f7fc;
+      --bg-bot: #f8fafc;
+      --card: #ffffff;
+      --card-soft: #f1f5f9;
+      --border: #dbe5f0;
+      --border-hover: #93c5fd;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --azure: #2563eb;
+      --sky: #38bdf8;
+      --pill-bg: #dbeafe;
+      --pill-fg: #1d4ed8;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -24,126 +31,191 @@
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(900px 420px at 50% -80px, rgba(56, 189, 248, 0.16), transparent 65%),
-        radial-gradient(700px 360px at 85% 12%, rgba(99, 102, 241, 0.14), transparent 60%),
-        var(--bg);
+        radial-gradient(960px 440px at 50% -90px, rgba(56, 189, 248, 0.20), transparent 68%),
+        radial-gradient(760px 380px at 88% 8%, rgba(37, 99, 235, 0.10), transparent 62%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 44%, var(--bg-bot) 100%);
       color: var(--text);
       line-height: 1.6;
+      min-height: 100vh;
     }
-    a { color: var(--blue); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    a { color: var(--azure); text-decoration: none; transition: color 0.2s var(--ease); }
+    a:hover { color: #1d4ed8; }
     header {
-      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(6, 9, 19, 0.88);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.84);
     }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding: 12px 0; flex-wrap: wrap;
+      gap: 16px; padding: 11px 0; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #fff; text-decoration: none; }
-    .brand img { width: 32px; height: 32px; border-radius: 7px; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a.active, .nav-links a:hover { color: #fff; text-decoration: none; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; color: var(--text); text-decoration: none;
+    }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18); }
+    .brand-ver { font-size: 0.82rem; font-weight: 600; color: var(--subtle); margin-left: 2px; }
+    .nav-links { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); font-weight: 600; padding: 6px 14px; border-radius: 999px;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+    .nav-links a:hover { background: rgba(219, 234, 254, 0.55); color: var(--pill-fg); text-decoration: none; }
+    .nav-links a.active { background: var(--pill-bg); color: var(--pill-fg); }
+    .nav-links a.nav-cta {
+      background: linear-gradient(90deg, var(--azure), var(--sky));
+      color: #ffffff; padding: 7px 16px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+    .nav-links a.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(37, 99, 235, 0.32); color: #fff; }
 
-    .hero { padding: 50px 0 34px; text-align: center; }
-    .hero-icon { width: 76px; height: 76px; border-radius: 16px; box-shadow: 0 12px 32px rgba(56, 189, 248, 0.25); margin-bottom: 14px; }
+    .hero {
+      padding: 46px 0 30px; text-align: center;
+      animation: fadeSlideUp 0.5s var(--ease) both;
+    }
+    .hero-icon {
+      width: 74px; height: 74px; border-radius: 18px;
+      box-shadow: 0 14px 32px rgba(37, 99, 235, 0.20); margin-bottom: 14px;
+      transition: transform 0.3s var(--ease);
+    }
+    .hero-icon:hover { transform: translateY(-3px) scale(1.03); }
     .version-pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 4px 12px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 600;
-      background: rgba(34, 197, 94, 0.14); color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35); margin-bottom: 14px;
+      padding: 5px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+      background: var(--pill-bg); color: var(--pill-fg);
+      border: 1px solid #bfdbfe; margin-bottom: 14px;
     }
     h1 {
-      font-size: clamp(1.9rem, 4vw, 2.85rem);
-      line-height: 1.15; margin: 0 0 14px; color: #fff; letter-spacing: -0.02em;
+      font-size: clamp(1.95rem, 4vw, 2.85rem);
+      line-height: 1.15; margin: 0 0 14px; color: var(--text); letter-spacing: -0.02em;
     }
-    .hero p { max-width: 720px; margin: 0 auto 20px; color: var(--muted); font-size: 1.06rem; }
+    .hero p { max-width: 730px; margin: 0 auto 20px; color: var(--muted); font-size: 1.05rem; }
     .bench {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: #bae6fd; padding: 8px 16px; border-radius: 10px;
-      font-size: 0.92rem; margin-bottom: 24px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      color: #0369a1; padding: 9px 18px; border-radius: 999px;
+      font-size: 0.91rem; margin-bottom: 24px;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.08);
     }
     .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
-      text-decoration: none !important; transition: transform 0.12s ease, opacity 0.12s ease;
+      padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 0.94rem;
+      text-decoration: none !important;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
     }
-    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; box-shadow: 0 10px 26px rgba(56, 189, 248, 0.25); }
-    .btn-secondary { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
-    .sub-meta { margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--azure), var(--sky)); color: #fff;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 30px rgba(37, 99, 235, 0.34); color: #fff; }
+    .btn-secondary {
+      background: #ffffff; color: var(--text); border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .btn-secondary:hover { border-color: var(--border-hover); background: #f8fbff; color: var(--pill-fg); }
+    .sub-meta { margin-top: 14px; font-size: 0.84rem; color: var(--subtle); }
 
-    .sponsor-wrap { margin: 18px 0 40px; }
+    .sponsor-wrap { margin: 16px 0 38px; animation: fadeSlideUp 0.58s var(--ease) 0.06s both; }
     .sponsor-banner {
+      position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: space-between;
-      gap: 20px; padding: 18px 24px; border-radius: 14px;
-      background: linear-gradient(115deg, #0b1020 0%, #141e3c 55%, #1f1742 100%);
-      border: 1px solid rgba(99, 102, 241, 0.6);
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.7);
+      gap: 20px; padding: 20px 26px; border-radius: 18px;
+      background: linear-gradient(112deg, #08152e 0%, #13387c 46%, #2161c9 78%, #38bdf8 100%);
+      border: 1px solid rgba(147, 197, 253, 0.65);
+      box-shadow: 0 18px 40px rgba(29, 78, 216, 0.20);
       flex-wrap: wrap;
+      transition: transform 0.26s var(--ease), box-shadow 0.26s var(--ease);
     }
-    .sponsor-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
+    .sponsor-banner:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 48px rgba(29, 78, 216, 0.28);
+    }
+    .sponsor-banner::before {
+      content: ""; position: absolute; right: 170px; top: -48px;
+      width: 240px; height: 240px; border-radius: 50%;
+      border: 1.5px solid rgba(186, 230, 253, 0.28);
+      box-shadow: inset 0 0 38px rgba(125, 211, 252, 0.16);
+      pointer-events: none;
+    }
+    .sponsor-left { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; position: relative; z-index: 1; }
     .emblem {
       width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #38bdf8, #4f46e5 70%, #1e1b4b);
-      border: 1.5px solid #7dd3fc;
+      background: radial-gradient(circle at 32% 30%, #7dd3fc, #2563eb 68%, #0f172a);
+      border: 1.5px solid #bae6fd;
       display: grid; place-items: center; font-weight: 800; font-size: 21px; color: #fff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55); flex-shrink: 0;
     }
     .sponsor-badge {
-      display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
-      padding: 2px 8px; border-radius: 999px;
-      background: rgba(99, 102, 241, 0.24); color: #c7d2fe;
-      border: 1px solid rgba(165, 180, 252, 0.35); margin-bottom: 4px;
+      display: inline-block; font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 2px 10px; border-radius: 999px;
+      background: rgba(186, 230, 253, 0.18); color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.40); margin-bottom: 4px;
     }
-    .sponsor-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
-    .sponsor-sub { font-size: 0.88rem; color: #cbd5e1; }
-    .sponsor-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .sponsor-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
+    .sponsor-sub { font-size: 0.88rem; color: #dbeafe; }
+    .sponsor-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
     .sponsor-cta {
-      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
-      color: #fff; padding: 10px 18px; border-radius: 9px;
-      font-weight: 600; font-size: 0.92rem; text-decoration: none !important;
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+      background: linear-gradient(180deg, #ffffff, #e0f2fe);
+      color: #0f172a !important; padding: 10px 22px; border-radius: 999px;
+      font-weight: 700; font-size: 0.91rem; text-decoration: none !important;
+      box-shadow: 0 8px 20px rgba(8, 21, 46, 0.26);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
     }
-    .sponsor-mini { font-size: 0.78rem; color: #94a3b8; text-decoration: underline; }
+    .sponsor-cta:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 10px 26px rgba(255, 255, 255, 0.35); }
+    .sponsor-mini { font-size: 0.78rem; color: #e0f2fe; opacity: 0.9; text-decoration: underline; }
+    .sponsor-mini:hover { color: #ffffff; opacity: 1; }
 
-    section { padding: 24px 0; }
-    h2 { font-size: 1.55rem; color: #fff; margin: 0 0 16px; }
+    section { padding: 22px 0; animation: fadeSlideUp 0.62s var(--ease) 0.12s both; }
+    h2 { font-size: 1.52rem; color: var(--text); margin: 0 0 16px; letter-spacing: -0.01em; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.045);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s var(--ease);
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 16px 34px rgba(37, 99, 235, 0.09);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text); }
     .card p, .card li { color: var(--muted); font-size: 0.92rem; }
     .card ul { margin: 8px 0 0; padding-left: 18px; }
     .card li { margin-bottom: 6px; }
     .tag {
-      display: inline-block; font-size: 0.74rem; font-weight: 700;
-      color: var(--blue); background: rgba(56, 189, 248, 0.12);
-      padding: 2px 8px; border-radius: 6px; margin-bottom: 10px;
+      display: inline-block; font-size: 0.73rem; font-weight: 700;
+      color: var(--pill-fg); background: var(--pill-bg);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
     }
-    .safety-ok { color: #86efac; font-weight: 600; }
-    code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; }
+    .safety-ok { color: #059669; font-weight: 700; }
+    code {
+      background: #eff6ff; border: 1px solid #dbeafe;
+      padding: 1px 6px; border-radius: 6px; color: #1e40af; font-size: 0.88em;
+    }
 
     .sponsor-card {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 75, 0.55));
-      border: 1px solid rgba(99, 102, 241, 0.45);
-      border-radius: 14px; padding: 26px;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 18px; padding: 28px;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.07);
     }
     footer {
       border-top: 1px solid var(--border);
-      padding: 24px 0 40px; margin-top: 24px;
-      font-size: 0.88rem; color: var(--muted);
+      padding: 24px 0 40px; margin-top: 26px;
+      font-size: 0.88rem; color: var(--subtle);
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     }
   </style>
@@ -154,13 +226,14 @@
       <a class="brand" href="/">
         <img src="assets/icon.svg" alt="App Icon" />
         <span>Old Windows Partition Cleaner</span>
+        <span class="brand-ver" data-ver-tag>v1.5.0</span>
       </a>
       <div class="nav-links">
         <a class="active" href="/">Home</a>
         <a href="/sponsor">Sponsor</a>
         <a href="/about">About</a>
         <a href="/hub">Redirect Hub</a>
-        <a href="/go/github" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="/go/download" target="_blank" rel="noopener" data-dl-btn>Download v1.5.0</a>
       </div>
     </div>
   </header>
@@ -169,7 +242,7 @@
     <section class="hero">
       <img class="hero-icon" src="assets/icon.svg" alt="Old Windows Partition Cleaner Icon" />
       <br />
-      <span class="version-pill">Stable Release &bull; v1.4.0 &bull; Windows 10 / 11 (x64)</span>
+      <span class="version-pill">Stable Release &bull; <span data-ver-tag>v1.5.0</span> &bull; Windows 10 / 11 (x64)</span>
       <h1>Clean Old Windows Partitions<br />Without Formatting Your Drive</h1>
       <p>
         Reclaim tens or hundreds of gigabytes from an inactive Windows drive (<code>D:</code>, <code>E:</code>, etc.)
@@ -180,11 +253,11 @@
         Real benchmark: <strong>1,002,586 files &amp; 169,917 folders (113.27 GB)</strong> removed in <strong>07m 56s</strong> using native Win32 privilege cleanup.
       </div>
       <div class="cta-row">
-        <a class="btn btn-primary" href="/go/download" target="_blank" rel="noopener">Download Setup Installer (.exe)</a>
+        <a class="btn btn-primary" href="/go/download" target="_blank" rel="noopener" data-dl-setup>Download Setup Installer v1.5.0 (.exe)</a>
         <a class="btn btn-secondary" href="/go/download" target="_blank" rel="noopener">Portable ZIP &amp; SHA-256</a>
         <a class="btn btn-secondary" href="/go/github" target="_blank" rel="noopener">View Source on GitHub</a>
       </div>
-      <div class="sub-meta">100% Free &amp; Open Source (MIT License) &bull; Built on .NET Framework 4.x &bull; No remote ad SDKs</div>
+      <div class="sub-meta">100% Free &amp; Open Source (MIT License) &bull; Futuristic Light-Blue Fluent UI &bull; Zero remote ad SDKs</div>
     </section>
 
     <div class="sponsor-wrap">
@@ -194,7 +267,7 @@
           <div>
             <span class="sponsor-badge" id="sp-badge">FEATURED SPONSOR</span>
             <div class="sponsor-title" id="sp-title">Google Antigravity &mdash; The Agentic AI IDE</div>
-            <div class="sponsor-sub" id="sp-sub">Build, plan &amp; ship faster with autonomous multi-agent coding workflows &bull; antigravity.google</div>
+            <div class="sponsor-sub" id="sp-sub">Build, deploy &amp; ship faster with next-gen autonomous multi-agent AI workflows &bull; antigravity.google</div>
           </div>
         </div>
         <div class="sponsor-actions">
@@ -259,7 +332,7 @@
           Want to feature your developer tool, cloud backup service, SSD/enclosure brand, or PC utility in the full-width banner inside
           <strong>Old Windows Partition Cleaner</strong> and on this website? Preview your banner live and submit a request in under a minute.
         </p>
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
           <a class="btn btn-primary" href="/sponsor">Open Sponsor Welcome &amp; Request Form &rarr;</a>
           <a class="btn btn-secondary" href="/about">Learn More (About)</a>
         </div>
@@ -268,7 +341,7 @@
   </main>
 
   <footer class="container">
-    <div>&copy; 2026 Khaled Hassan &bull; MIT License</div>
+    <div>&copy; 2026 Khaled Hassan &bull; MIT License &bull; Release <span data-ver-tag>v1.5.0</span></div>
     <div>
       <a href="/sponsor">Sponsor Request Form</a> &bull;
       <a href="/about">About</a> &bull;
@@ -281,7 +354,14 @@
     fetch("/config")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d || !d.activeSponsor) return;
+        if (!d) return;
+        if (d.appVersion) {
+          var vTag = "v" + d.appVersion.replace(/^v/i, "");
+          document.querySelectorAll("[data-ver-tag]").forEach(function (el) { el.textContent = vTag; });
+          document.querySelectorAll("[data-dl-btn]").forEach(function (el) { el.textContent = "Download " + vTag; });
+          document.querySelectorAll("[data-dl-setup]").forEach(function (el) { el.textContent = "Download Setup Installer " + vTag + " (.exe)"; });
+        }
+        if (!d.activeSponsor) return;
         var s = d.activeSponsor;
         if (s.emblem) document.getElementById("sp-emblem").textContent = s.emblem;
         if (s.badge) document.getElementById("sp-badge").textContent = s.badge;
@@ -289,9 +369,6 @@
         if (s.subtitle) document.getElementById("sp-sub").textContent = s.subtitle;
         var cta = document.getElementById("sp-cta");
         if (s.cta) cta.textContent = s.cta;
-        if (s.color1 && s.color2) {
-          cta.style.background = "linear-gradient(90deg, " + s.color1 + ", " + s.color2 + ")";
-        }
       })
       .catch(function () {});
   </script>

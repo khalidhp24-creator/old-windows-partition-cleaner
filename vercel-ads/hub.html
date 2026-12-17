@@ -3,28 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Redirect Hub — Old Windows Partition Cleaner</title>
-  <link rel="icon" type="image/png" href="assets/icon.svg" />
+  <title>Redirect Hub — Old Windows Partition Cleaner v1.5.0</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <style>
-    :root { color-scheme: dark; --bg: #070b14; --card: #0f172a; --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; }
+    :root {
+      color-scheme: light;
+      --bg-top: #e8f3ff;
+      --bg-mid: #f3f7fc;
+      --bg-bot: #f8fafc;
+      --card: #ffffff;
+      --border: #dbe5f0;
+      --border-hover: #93c5fd;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --azure: #2563eb;
+      --sky: #38bdf8;
+      --pill-bg: #dbeafe;
+      --pill-fg: #1d4ed8;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: radial-gradient(circle at top, #131b36 0%, var(--bg) 55%); color: var(--text); line-height: 1.55; }
-    header { border-bottom: 1px solid var(--border); background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(8px); position: sticky; top: 0; }
-    .nav { max-width: 960px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; text-decoration: none; }
-    .brand img { width: 28px; height: 28px; border-radius: 6px; }
-    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; }
-    .nav-links a.active, .nav-links a:hover { color: #fff; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 34px 20px 50px; }
-    h1 { font-size: 1.85rem; margin: 0 0 8px; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 400px at 50% -90px, rgba(56, 189, 248, 0.19), transparent 68%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
+      color: var(--text); line-height: 1.58; min-height: 100vh;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    header {
+      border-bottom: 1px solid rgba(203, 213, 225, 0.78);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .nav {
+      max-width: 1040px; margin: 0 auto; padding: 11px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18); }
+    .brand-ver { font-size: 0.82rem; font-weight: 600; color: var(--subtle); }
+    .nav-links { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); font-weight: 600; padding: 6px 14px; border-radius: 999px; text-decoration: none;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+    .nav-links a:hover { background: rgba(219, 234, 254, 0.55); color: var(--pill-fg); }
+    .nav-links a.active { background: var(--pill-bg); color: var(--pill-fg); }
+    .nav-links a.nav-cta {
+      background: linear-gradient(90deg, var(--azure), var(--sky));
+      color: #ffffff; padding: 7px 16px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+    .nav-links a.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(37, 99, 235, 0.32); color: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 22px 54px; animation: fadeSlideUp 0.5s var(--ease) both; }
+    h1 { font-size: 1.95rem; margin: 0 0 8px; letter-spacing: -0.02em; }
     p.lead { color: var(--muted); margin: 0 0 24px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px 24px; margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.045);
+    }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { color: var(--muted); font-weight: 600; }
-    code { background: #1e293b; padding: 2px 7px; border-radius: 5px; color: #7dd3fc; }
-    a { color: #7dd3fc; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; }
+    tr { transition: background 0.18s var(--ease); }
+    tbody tr:hover { background: #f8fbff; }
+    th { color: var(--subtle); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    code { background: #eff6ff; border: 1px solid #dbeafe; padding: 2px 7px; border-radius: 6px; color: #1e40af; font-size: 0.88em; }
+    .pill-link {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: #eff6ff; color: var(--pill-fg); font-weight: 600; font-size: 0.85rem; text-decoration: none;
+      border: 1px solid #bfdbfe; transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .pill-link:hover { background: var(--pill-bg); transform: translateX(2px); }
   </style>
 </head>
 <body>
@@ -33,20 +90,21 @@
       <a class="brand" href="/">
         <img src="assets/icon.svg" alt="App Icon" />
         <span>Old Windows Partition Cleaner</span>
+        <span class="brand-ver" data-ver-tag>v1.5.0</span>
       </a>
       <div class="nav-links">
         <a href="/">Home</a>
         <a href="/sponsor">Sponsor</a>
         <a href="/about">About</a>
         <a class="active" href="/hub">Redirect Hub</a>
-        <a href="/go/download" target="_blank" rel="noopener">Download v1.4.0</a>
+        <a class="nav-cta" href="/go/download" target="_blank" rel="noopener" data-dl-btn>Download v1.5.0</a>
       </div>
     </div>
   </header>
 
   <div class="wrap">
     <h1>Sponsor &amp; Ad Redirect Hub</h1>
-    <p class="lead">Zero-tracking 302 redirects and live banner configuration API used by the Windows desktop app and landing page.</p>
+    <p class="lead">Zero-tracking 302 redirects and live banner configuration API used by the Windows desktop app (<span data-ver-tag>v1.5.0</span>) and landing page.</p>
 
     <div class="card">
       <strong>Active Pages, APIs &amp; Redirect Routes</strong>
@@ -55,19 +113,31 @@
           <tr><th>Route</th><th>Purpose</th><th>Test Link</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>/</code></td><td>Product Landing Page</td><td><a href="/">Open &rarr;</a></td></tr>
-          <tr><td><code>/sponsor</code></td><td>Sponsor Welcome &amp; Request Form</td><td><a href="/sponsor">Open &rarr;</a></td></tr>
-          <tr><td><code>/about</code></td><td>About, 4-Tab Features &amp; Safety Architecture</td><td><a href="/about">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/banner</code></td><td>Active full-width banner redirect (<code>BANNER_URL</code>)</td><td><a href="/go/banner?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/antigravity</code></td><td>Direct Google Antigravity redirect</td><td><a href="/go/antigravity?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/sponsor</code></td><td>Redirect to Sponsor Welcome &amp; Request Form</td><td><a href="/go/sponsor?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/about</code></td><td>Redirect to About page</td><td><a href="/go/about?src=hub">Open &rarr;</a></td></tr>
-          <tr><td><code>/go/download</code></td><td>Latest GitHub Release installer &amp; portable ZIP</td><td><a href="/go/download?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
-          <tr><td><code>/config</code></td><td>JSON metadata driving dynamic web banner fields</td><td><a href="/config">View JSON &rarr;</a></td></tr>
-          <tr><td><code>/api/sponsor-request</code></td><td><code>POST</code> endpoint for sponsor form submissions</td><td><a href="/sponsor">Use Form &rarr;</a></td></tr>
+          <tr><td><code>/</code></td><td>Product Landing Page</td><td><a class="pill-link" href="/">Open &rarr;</a></td></tr>
+          <tr><td><code>/sponsor</code></td><td>Sponsor Welcome &amp; Request Form</td><td><a class="pill-link" href="/sponsor">Open &rarr;</a></td></tr>
+          <tr><td><code>/about</code></td><td>About, 4-Tab Features &amp; Safety Architecture</td><td><a class="pill-link" href="/about">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/banner</code></td><td>Active full-width banner redirect (<code>BANNER_URL</code>)</td><td><a class="pill-link" href="/go/banner?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/antigravity</code></td><td>Direct Google Antigravity redirect</td><td><a class="pill-link" href="/go/antigravity?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/sponsor</code></td><td>Redirect to Sponsor Welcome &amp; Request Form</td><td><a class="pill-link" href="/go/sponsor?src=hub">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/about</code></td><td>Redirect to About page</td><td><a class="pill-link" href="/go/about?src=hub">Open &rarr;</a></td></tr>
+          <tr><td><code>/go/download</code></td><td>Latest GitHub Release installer &amp; portable ZIP</td><td><a class="pill-link" href="/go/download?src=hub" target="_blank" rel="noopener">Open &rarr;</a></td></tr>
+          <tr><td><code>/config</code></td><td>JSON metadata driving dynamic web banner &amp; version fields</td><td><a class="pill-link" href="/config">View JSON &rarr;</a></td></tr>
+          <tr><td><code>/api/sponsor-request</code></td><td><code>POST</code> endpoint for sponsor form submissions</td><td><a class="pill-link" href="/sponsor">Use Form &rarr;</a></td></tr>
         </tbody>
       </table>
     </div>
   </div>
+
+  <script>
+    fetch("/config")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.appVersion) return;
+        var vTag = "v" + d.appVersion.replace(/^v/i, "");
+        document.querySelectorAll("[data-ver-tag]").forEach(function (el) { el.textContent = vTag; });
+        document.querySelectorAll("[data-dl-btn]").forEach(function (el) { el.textContent = "Download " + vTag; });
+      })
+      .catch(function () {});
+  </script>
 </body>
 </html>

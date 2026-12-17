@@ -3,123 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sponsor Welcome &amp; Request Form — Old Windows Partition Cleaner v1.4.0</title>
-  <link rel="icon" type="image/png" href="assets/icon.svg" />
+  <title>Sponsor Welcome &amp; Request Form — Old Windows Partition Cleaner v1.5.0</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #070b14;
-      --card: #0f172a;
-      --input: #090e1c;
-      --border: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --blue: #38bdf8;
-      --indigo: #6366f1;
+      color-scheme: light;
+      --bg-top: #e8f3ff;
+      --bg-mid: #f3f7fc;
+      --bg-bot: #f8fafc;
+      --card: #ffffff;
+      --input: #f1f5f9;
+      --border: #dbe5f0;
+      --border-hover: #93c5fd;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --azure: #2563eb;
+      --sky: #38bdf8;
+      --pill-bg: #dbeafe;
+      --pill-fg: #1d4ed8;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #131b36 0%, var(--bg) 55%);
+      background:
+        radial-gradient(920px 420px at 50% -90px, rgba(56, 189, 248, 0.20), transparent 68%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
+      min-height: 100vh;
     }
-    a { color: #7dd3fc; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    a { color: var(--azure); text-decoration: none; transition: color 0.2s var(--ease); }
+    a:hover { color: #1d4ed8; }
     header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.88);
-      backdrop-filter: blur(8px);
-      position: sticky; top: 0; z-index: 10;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.78);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 20;
     }
     .nav {
-      max-width: 1060px; margin: 0 auto; padding: 12px 20px;
+      max-width: 1080px; margin: 0 auto; padding: 11px 22px;
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; font-size: 1rem; text-decoration: none; }
-    .brand img { width: 28px; height: 28px; border-radius: 6px; }
-    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a.active, .nav-links a:hover { color: #fff; text-decoration: none; }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 30px 20px 56px; }
-    .welcome-pill {
-      display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 10px;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); font-size: 1rem; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18); }
+    .brand-ver { font-size: 0.82rem; font-weight: 600; color: var(--subtle); }
+    .nav-links { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); font-weight: 600; padding: 6px 14px; border-radius: 999px;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease);
     }
-    h1 { font-size: 2rem; margin: 0 0 8px; color: #fff; }
-    p.lead { color: var(--muted); margin: 0 0 22px; max-width: 780px; }
+    .nav-links a:hover { background: rgba(219, 234, 254, 0.55); color: var(--pill-fg); text-decoration: none; }
+    .nav-links a.active { background: var(--pill-bg); color: var(--pill-fg); }
+    .nav-links a.nav-cta {
+      background: linear-gradient(90deg, var(--azure), var(--sky));
+      color: #ffffff; padding: 7px 16px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+    .nav-links a.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 9px 22px rgba(37, 99, 235, 0.32); color: #fff; }
 
-    .preview-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.07em; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; }
-    .banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 20px;
-      padding: 18px 22px; border-radius: 14px;
-      background: linear-gradient(120deg, #0b1020 0%, #141e3c 55%, #1f1742 100%);
-      border: 1px solid rgba(99, 102, 241, 0.6);
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.65);
-      margin-bottom: 26px; flex-wrap: wrap;
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 34px 22px 58px; }
+    .hero-head { text-align: center; margin-bottom: 26px; animation: fadeSlideUp 0.48s var(--ease) both; }
+    h1 { font-size: clamp(1.75rem, 3.3vw, 2.35rem); margin: 0 0 8px; color: var(--text); letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); margin: 0 auto; max-width: 740px; font-size: 1.02rem; }
+
+    .preview-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--subtle); margin-bottom: 9px; text-transform: uppercase;
+      animation: fadeSlideUp 0.52s var(--ease) 0.05s both;
     }
-    .banner-left { display: flex; align-items: center; gap: 16px; min-width: 260px; flex: 1; }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--sky);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+    }
+    .banner {
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 20px 26px; border-radius: 18px;
+      background: linear-gradient(112deg, #08152e 0%, #13387c 46%, #2161c9 78%, #38bdf8 100%);
+      border: 1px solid rgba(147, 197, 253, 0.70);
+      box-shadow: 0 18px 40px rgba(29, 78, 216, 0.20);
+      margin-bottom: 26px; flex-wrap: wrap;
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
+      animation: fadeSlideUp 0.56s var(--ease) 0.08s both;
+    }
+    .banner.pulse { transform: scale(1.006); box-shadow: 0 22px 46px rgba(37, 99, 235, 0.28); }
+    .banner::before {
+      content: ""; position: absolute; right: 175px; top: -52px;
+      width: 250px; height: 250px; border-radius: 50%;
+      border: 1.5px solid rgba(186, 230, 253, 0.26);
+      box-shadow: inset 0 0 40px rgba(125, 211, 252, 0.16);
+      pointer-events: none;
+    }
+    .banner-left { display: flex; align-items: center; gap: 16px; min-width: 260px; flex: 1; position: relative; z-index: 1; }
     .emblem {
       width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #38bdf8, #4f46e5 70%, #312e81);
-      border: 1.5px solid #7dd3fc;
+      background: radial-gradient(circle at 32% 30%, #7dd3fc, #2563eb 68%, #0f172a);
+      border: 1.5px solid #bae6fd;
       display: grid; place-items: center; font-weight: 800; font-size: 21px; color: #fff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.55); flex-shrink: 0;
+      transition: transform 0.22s var(--ease);
     }
     .pill {
-      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      padding: 2px 8px; border-radius: 999px;
-      background: rgba(99, 102, 241, 0.22); color: #a5b4fc;
-      border: 1px solid rgba(165, 180, 252, 0.35); margin-bottom: 4px;
+      display: inline-block; font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 2px 10px; border-radius: 999px;
+      background: rgba(186, 230, 253, 0.18); color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.42); margin-bottom: 4px;
     }
-    .banner-title { font-size: 1.08rem; font-weight: 700; color: #fff; }
-    .banner-sub { font-size: 0.88rem; color: #cbd5e1; }
-    .cta {
+    .banner-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
+    .banner-sub { font-size: 0.88rem; color: #dbeafe; }
+    .cta-pill {
+      position: relative; z-index: 1;
       display: inline-block; text-decoration: none !important;
-      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
-      color: #fff; font-weight: 600; font-size: 0.92rem;
-      padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer;
+      background: linear-gradient(180deg, #ffffff, #e0f2fe);
+      color: #0f172a !important; font-weight: 700; font-size: 0.91rem;
+      padding: 10px 22px; border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(8, 21, 46, 0.26);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
     }
+    .cta-pill:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 10px 26px rgba(255, 255, 255, 0.35); }
 
-    .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr); gap: 20px; align-items: start; }
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(290px, 0.88fr);
+      gap: 20px; align-items: start;
+      animation: fadeSlideUp 0.62s var(--ease) 0.12s both;
+    }
     @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 22px; margin-bottom: 18px;
+      border-radius: 16px; padding: 24px; margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.045);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s var(--ease);
     }
-    .card h2, .card h3 { margin: 0 0 12px; color: #fff; }
+    .card:hover { border-color: var(--border-hover); box-shadow: 0 14px 32px rgba(37, 99, 235, 0.08); }
+    .card h2, .card h3 { margin: 0 0 8px; color: var(--text); }
     .card p, .card li { color: var(--muted); font-size: 0.92rem; }
-    .card ul { margin: 8px 0 0; padding-left: 18px; }
-    .card li { margin-bottom: 6px; }
+    .card ul { margin: 10px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 8px; }
     .tag {
-      display: inline-block; font-size: 0.74rem; font-weight: 700;
-      color: var(--blue); background: rgba(56, 189, 248, 0.12);
-      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      color: var(--pill-fg); background: var(--pill-bg);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
     }
-    code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; }
+    code {
+      background: #eff6ff; border: 1px solid #dbeafe;
+      padding: 1px 6px; border-radius: 6px; color: #1e40af; font-size: 0.88em;
+    }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; }
     .field.full { grid-column: 1 / -1; }
-    label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+    label { font-size: 0.84rem; font-weight: 700; color: var(--text); }
     input[type="text"], input[type="email"], input[type="url"], select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid #334155; background: var(--input); color: #f8fafc;
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: var(--input); color: var(--text);
       font-family: inherit; font-size: 0.92rem;
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--azure); background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
     .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
-    .checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
-    .status-box {
-      margin-top: 14px; padding: 12px 14px; border-radius: 9px; font-size: 0.92rem; display: none;
+    .checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .submit-btn {
+      width: 100%; margin-top: 14px; padding: 12px 22px; border-radius: 999px; border: none;
+      background: linear-gradient(90deg, var(--azure), var(--sky));
+      color: #ffffff; font-weight: 700; font-size: 0.96rem; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), opacity 0.2s ease;
     }
-    .status-box.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.45); color: #bbf7d0; }
-    .status-box.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(37, 99, 235, 0.34); }
+    .submit-btn:disabled { opacity: 0.65; cursor: default; transform: none; }
+
+    .slot-pill {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-top: 10px;
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    .slot-pill:hover { border-color: var(--border-hover); background: #f0f7ff; }
+    .slot-pill.highlight { background: #eff6ff; border-color: #bae6fd; }
+    .slot-pill strong { display: block; color: var(--text); font-size: 0.92rem; }
+    .slot-pill span { font-size: 0.84rem; color: var(--muted); }
+
+    .status-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 0.92rem; display: none;
+    }
+    .status-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .status-box.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
   </style>
 </head>
 <body>
@@ -128,77 +209,79 @@
       <a class="brand" href="/">
         <img src="assets/icon.svg" alt="App Icon" />
         <span>Old Windows Partition Cleaner</span>
+        <span class="brand-ver" data-ver-tag>v1.5.0</span>
       </a>
       <div class="nav-links">
         <a href="/">Home</a>
         <a class="active" href="/sponsor">Sponsor</a>
         <a href="/about">About</a>
         <a href="/hub">Redirect Hub</a>
-        <a href="/go/download" target="_blank" rel="noopener">Download v1.4.0</a>
+        <a class="nav-cta" href="/go/download" target="_blank" rel="noopener" data-dl-btn>Download v1.5.0</a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <span class="welcome-pill">SPONSOR WELCOME PORTAL</span>
-    <h1>Welcome, Partners &amp; Sponsors</h1>
-    <p class="lead">
-      Reserve the full-width static banner inside <strong>Old Windows Partition Cleaner</strong>, on our Product Landing Page,
-      and in the GitHub repository. Type your proposed copy below to preview your banner in real time and submit a request.
-    </p>
+    <div class="hero-head">
+      <h1>Welcome, Sponsors &mdash; Partner With Old Windows Partition Cleaner</h1>
+      <p class="lead">
+        Reach Windows power users, IT technicians, and developers directly in-app and on the web.
+        Type your copy below to test your live banner and submit a placement request.
+      </p>
+    </div>
 
-    <div class="preview-label" id="preview-heading">Live Interactive Full-Width Banner Preview (Showing Current Active Sponsor)</div>
-    <div class="banner">
+    <div class="preview-label">
+      <span class="live-dot"></span>
+      <span id="preview-heading">LIVE INTERACTIVE BANNER PREVIEW (CURRENT ACTIVE SPONSOR)</span>
+    </div>
+    <div class="banner" id="pv-banner">
       <div class="banner-left">
         <div class="emblem" id="pv-emblem">A</div>
         <div>
           <span class="pill" id="pv-badge">FEATURED SPONSOR</span>
           <div class="banner-title" id="pv-title">Google Antigravity &mdash; The Agentic AI IDE</div>
-          <div class="banner-sub" id="pv-sub">Build, plan &amp; ship faster with autonomous multi-agent coding workflows &bull; antigravity.google</div>
+          <div class="banner-sub" id="pv-sub">Build, deploy &amp; ship faster with next-gen autonomous multi-agent AI workflows &bull; antigravity.google</div>
         </div>
       </div>
-      <a class="cta" id="pv-cta" href="/go/banner?src=sponsor_page" target="_blank" rel="noopener">Try Antigravity &rarr;</a>
+      <a class="cta-pill" id="pv-cta" href="/go/banner?src=sponsor_page" target="_blank" rel="noopener">Try Antigravity &rarr;</a>
     </div>
 
     <div class="layout">
       <div class="card">
-        <h2>Request Sponsorship / Product Placement</h2>
+        <h2>Sponsorship Request Form</h2>
+        <p style="margin: 0;">Fill out the form below to initiate your sponsor placement across desktop (<span data-ver-tag>v1.5.0</span>) and web.</p>
         <form id="sponsor-form">
           <div class="form-grid">
             <div class="field">
               <label for="f-name">Your Name *</label>
-              <input id="f-name" type="text" required placeholder="e.g. Sarah Ahmed" />
+              <input id="f-name" type="text" required placeholder="e.g., Alex Chen" />
             </div>
             <div class="field">
-              <label for="f-company">Company / Product Name *</label>
-              <input id="f-company" type="text" required placeholder="e.g. Acme Cloud Backup" />
+              <label for="f-company">Company / Brand *</label>
+              <input id="f-company" type="text" required placeholder="e.g., Acme Cloud Backup" />
             </div>
             <div class="field">
               <label for="f-email">Work Email *</label>
-              <input id="f-email" type="email" required placeholder="partnerships@company.com" />
+              <input id="f-email" type="email" required placeholder="sponsor@company.com" />
             </div>
             <div class="field">
               <label for="f-url">Destination URL (https://) *</label>
               <input id="f-url" type="url" required placeholder="https://yourproduct.com/?ref=owpc" />
             </div>
             <div class="field">
-              <label for="f-headline">Proposed Banner Headline *</label>
+              <label for="f-headline">Banner Headline *</label>
               <input id="f-headline" type="text" required placeholder="Acme Backup — Protect Kept Personal Folders" />
             </div>
             <div class="field">
-              <label for="f-cta">CTA Button Label</label>
+              <label for="f-sub">Subtitle</label>
+              <input id="f-sub" type="text" placeholder="Automatic encrypted backups for Windows 10/11 drives" />
+            </div>
+            <div class="field">
+              <label for="f-cta">CTA Button Text</label>
               <input id="f-cta" type="text" placeholder="Try Free →" />
             </div>
-            <div class="field full">
-              <label for="f-sub">Proposed Subtitle (1 short line)</label>
-              <input id="f-sub" type="text" placeholder="Automatic encrypted backups for Windows 10/11 drives • acme.com" />
-            </div>
             <div class="field">
-              <label for="f-emblem">Emblem Letter (1–2 chars)</label>
-              <input id="f-emblem" type="text" maxlength="2" placeholder="A" />
-            </div>
-            <div class="field">
-              <label for="f-plan">Preferred Sponsorship Model</label>
+              <label for="f-plan">Plan</label>
               <select id="f-plan">
                 <option value="Monthly Flat Slot">Monthly Flat Slot</option>
                 <option value="Quarterly Flat Slot (3 Months)">Quarterly Flat Slot (3 Months)</option>
@@ -206,51 +289,61 @@
                 <option value="Affiliate / Revenue Share">Affiliate / Revenue Share</option>
               </select>
             </div>
-            <div class="field full">
-              <label>Target Placements</label>
+            <div class="field">
+              <label for="f-emblem">Emblem Letter (1–2 chars)</label>
+              <input id="f-emblem" type="text" maxlength="2" placeholder="A" />
+            </div>
+            <div class="field">
+              <label>Placements</label>
               <div class="checks">
-                <label><input type="checkbox" name="place" value="Desktop App Banner" checked /> Desktop App Banner</label>
-                <label><input type="checkbox" name="place" value="Product Landing Page" checked /> Product Landing Page</label>
-                <label><input type="checkbox" name="place" value="GitHub README" checked /> GitHub README</label>
-                <label><input type="checkbox" name="place" value="Release Notes" /> Release Notes</label>
+                <label><input type="checkbox" name="place" value="Desktop App Banner" checked /> Desktop App</label>
+                <label><input type="checkbox" name="place" value="Product Landing Page" checked /> Landing Page</label>
+                <label><input type="checkbox" name="place" value="GitHub README" checked /> README</label>
               </div>
             </div>
             <div class="field full">
-              <label for="f-notes">Campaign Goals, Budget or Timeline Notes</label>
+              <label for="f-notes">Notes / Special Requests</label>
               <textarea id="f-notes" rows="3" placeholder="Target start date, desired duration, or any questions..."></textarea>
             </div>
           </div>
 
-          <button class="cta" id="btn-submit" type="submit">Submit Sponsorship Request &rarr;</button>
+          <button class="submit-btn" id="btn-submit" type="submit">Submit Sponsorship Request</button>
           <div id="form-status" class="status-box"></div>
         </form>
       </div>
 
       <div>
         <div class="card">
-          <span class="tag">AUDIENCE FIT</span>
-          <h3>Who Uses This App?</h3>
+          <span class="tag">AUDIENCE PROFILE</span>
+          <h3>High-Intent Windows Users</h3>
           <ul>
-            <li><strong>PC &amp; SSD Upgraders:</strong> Reusing an old Windows drive as <code>D:</code> without formatting over personal data.</li>
-            <li><strong>Developers &amp; Power Users:</strong> Clearing 100+ GB of legacy <code>AppData</code>, <code>.gradle</code>, and <code>WinSxS</code> files.</li>
-            <li><strong>IT Technicians:</strong> Repeat users cleaning customer drives safely.</li>
+            <li><strong>PC &amp; SSD Upgraders:</strong> Reclaiming 100+ GB from an old Windows partition without losing personal files.</li>
+            <li><strong>Developers &amp; Sysadmins:</strong> Cleaning legacy <code>AppData</code>, <code>.gradle</code>, SDKs, and <code>WinSxS</code> trees.</li>
+            <li><strong>IT Repair Shops:</strong> Repeat technicians running cleanups across client machines.</li>
           </ul>
         </div>
 
         <div class="card">
-          <span class="tag">SPONSORSHIP TIERS</span>
-          <h3>Flexible Booking Options</h3>
-          <ul>
-            <li><strong>Monthly / Quarterly Flat Slot:</strong> Exclusive full-width banner routed via <code>/go/banner</code> so your destination link can be updated anytime.</li>
-            <li><strong>Per-Release (v1.x):</strong> Bundled natively inside the compiled desktop binary + release notes.</li>
-            <li><strong>Zero-SDK Clean Guarantee:</strong> Native GDI+ banner with zero remote trackers, keeping VirusTotal &amp; SmartScreen 100% clean.</li>
-          </ul>
+          <span class="tag">SLOT OPTIONS</span>
+          <h3>Flexible Booking Models</h3>
+          <div class="slot-pill">
+            <strong>Monthly / Quarterly Flat Slot</strong>
+            <span>Dedicated full-width banner routed via <code>/go/banner</code> so your destination URL updates anytime.</span>
+          </div>
+          <div class="slot-pill">
+            <strong>Per-Release (<span data-ver-tag>v1.5.0</span>+)</strong>
+            <span>Featured sponsor slot rendered natively inside the desktop binary, website, and GitHub release notes.</span>
+          </div>
+          <div class="slot-pill highlight">
+            <strong>Zero-SDK Clean Guarantee</strong>
+            <span>Privacy-first native rendering with zero trackers — keeping SmartScreen &amp; VirusTotal 100% clean.</span>
+          </div>
         </div>
 
         <div class="card">
           <span class="tag">DIRECT CONTACT</span>
           <h3>Prefer Email?</h3>
-          <p>Reach developer <strong>Khaled Hassan</strong> directly at <a href="mailto:khalid.hp24@gmail.com">khalid.hp24@gmail.com</a>.</p>
+          <p style="margin-bottom:0;">Reach publisher <strong>Khaled Hassan</strong> directly at <a href="mailto:khalid.hp24@gmail.com">khalid.hp24@gmail.com</a>.</p>
         </div>
       </div>
     </div>
@@ -261,12 +354,13 @@
       emblem: "A",
       badge: "FEATURED SPONSOR",
       headline: "Google Antigravity — The Agentic AI IDE",
-      subtitle: "Build, plan & ship faster with autonomous multi-agent coding workflows • antigravity.google",
+      subtitle: "Build, deploy & ship faster with next-gen autonomous multi-agent AI workflows • antigravity.google",
       cta: "Try Antigravity →",
       targetUrl: "/go/banner?src=sponsor_page"
     };
+    var pulseTimer = null;
 
-    function renderPreview(custom) {
+    function renderPreview(fromInput) {
       var emblem = document.getElementById("f-emblem").value.trim();
       var company = document.getElementById("f-company").value.trim();
       var headline = document.getElementById("f-headline").value.trim();
@@ -276,8 +370,8 @@
       var hasCustom = Boolean(emblem || company || headline || sub || cta || url);
 
       document.getElementById("preview-heading").textContent = hasCustom
-        ? "Live Interactive Preview (Your Proposed Banner)"
-        : "Live Interactive Full-Width Banner Preview (Showing Current Active Sponsor)";
+        ? "LIVE INTERACTIVE PREVIEW (YOUR PROPOSED BANNER)"
+        : "LIVE INTERACTIVE BANNER PREVIEW (CURRENT ACTIVE SPONSOR)";
 
       document.getElementById("pv-emblem").textContent = emblem || (company ? company.charAt(0).toUpperCase() : activeDefaults.emblem);
       document.getElementById("pv-badge").textContent = hasCustom ? "SPONSOR PREVIEW" : activeDefaults.badge;
@@ -285,24 +379,37 @@
       document.getElementById("pv-sub").textContent = sub || activeDefaults.subtitle;
       document.getElementById("pv-cta").textContent = cta || activeDefaults.cta;
       document.getElementById("pv-cta").href = /^https:\/\//i.test(url) ? url : activeDefaults.targetUrl;
+
+      if (fromInput) {
+        var b = document.getElementById("pv-banner");
+        b.classList.add("pulse");
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(function () { b.classList.remove("pulse"); }, 220);
+      }
     }
 
     fetch("/config")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d || !d.activeSponsor) return;
+        if (!d) return;
+        if (d.appVersion) {
+          var vTag = "v" + d.appVersion.replace(/^v/i, "");
+          document.querySelectorAll("[data-ver-tag]").forEach(function (el) { el.textContent = vTag; });
+          document.querySelectorAll("[data-dl-btn]").forEach(function (el) { el.textContent = "Download " + vTag; });
+        }
+        if (!d.activeSponsor) return;
         var s = d.activeSponsor;
         activeDefaults.emblem = s.emblem || activeDefaults.emblem;
         activeDefaults.badge = s.badge || activeDefaults.badge;
         activeDefaults.headline = s.headline || activeDefaults.headline;
         activeDefaults.subtitle = s.subtitle || activeDefaults.subtitle;
         activeDefaults.cta = s.cta || activeDefaults.cta;
-        renderPreview();
+        renderPreview(false);
       })
       .catch(function () {});
 
     ["f-emblem", "f-company", "f-headline", "f-sub", "f-cta", "f-url"].forEach(function (id) {
-      document.getElementById(id).addEventListener("input", renderPreview);
+      document.getElementById(id).addEventListener("input", function () { renderPreview(true); });
     });
 
     document.getElementById("sponsor-form").addEventListener("submit", function (e) {
@@ -360,7 +467,7 @@
         })
         .finally(function () {
           btn.disabled = false;
-          btn.textContent = "Submit Sponsorship Request →";
+          btn.textContent = "Submit Sponsorship Request";
         });
     });
   </script>

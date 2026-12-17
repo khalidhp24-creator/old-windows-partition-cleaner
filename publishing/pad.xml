@@ -34,7 +34,7 @@
   </Company_Info>
   <Program_Info>
     <Program_Name>Old Windows Partition Cleaner</Program_Name>
-    <Program_Version>1.4.1</Program_Version>
+    <Program_Version>1.5.0</Program_Version>
     <Program_Release_Month>12</Program_Release_Month>
     <Program_Release_Day>17</Program_Release_Day>
     <Program_Release_Year>2026</Program_Release_Year>
@@ -46,12 +46,12 @@
     <Program_Install_Support>Install and Uninstall</Program_Install_Support>
     <Program_OS_Support>Win10,Win11,Win x64</Program_OS_Support>
     <Program_Language>English</Program_Language>
-    <Program_Change_Info>v1.4.1 release with Vercel website &amp; sponsor portal, full-width static Google Antigravity sponsor banner routed via Vercel, Inno Setup installer, custom multi-resolution icon, Desktop Collector, Empty/.INI folder cleaner, and optional CHKDSK /F.</Program_Change_Info>
+    <Program_Change_Info>v1.5.0 release featuring the Futuristic Light-Blue Fluent desktop &amp; web UI skin, smooth animated curved pill buttons, sliding segmented pill tabs with smooth page transitions, 60 FPS gradient marquee progress bar, color-transitioning timer badge, rounded cerulean-azure Google Antigravity sponsor banner, Desktop Collector, Empty/.INI folder cleaner, and optional CHKDSK /F.</Program_Change_Info>
     <Program_System_Requirements>Windows 10 or Windows 11 (64-bit), .NET Framework 4.x, Administrator privileges</Program_System_Requirements>
     <Program_Category_Class>System Utilities::File &amp; Disk Management</Program_Category_Class>
     <File_Info>
-      <File_Size_Bytes>2126377</File_Size_Bytes>
-      <File_Size_K>2077</File_Size_K>
+      <File_Size_Bytes>2132352</File_Size_Bytes>
+      <File_Size_K>2082</File_Size_K>
       <File_Size_MB>2.03</File_Size_MB>
     </File_Info>
     <Expire_Info>
@@ -86,12 +86,12 @@ Key Features:
       <Application_Info_URL>https://oldwincleaner-ads.vercel.app/</Application_Info_URL>
       <Application_Order_URL />
       <Application_Screenshot_URL />
-      <Application_Icon_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.4.1/icon-256.png</Application_Icon_URL>
+      <Application_Icon_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.5.0/icon-256.png</Application_Icon_URL>
       <Application_XML_File_URL>https://raw.githubusercontent.com/khalidhp24-creator/old-windows-partition-cleaner/main/publishing/pad.xml</Application_XML_File_URL>
     </Application_URLs>
     <Download_URLs>
-      <Primary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.4.1/OldWinCleaner_Setup_v1.4.1.exe</Primary_Download_URL>
-      <Secondary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.4.1/OldWinCleaner_Portable_v1.4.1.zip</Secondary_Download_URL>
+      <Primary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.5.0/OldWinCleaner_Setup_v1.5.0.exe</Primary_Download_URL>
+      <Secondary_Download_URL>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/download/v1.5.0/OldWinCleaner_Portable_v1.5.0.zip</Secondary_Download_URL>
       <Additional_Download_URL_1>https://github.com/khalidhp24-creator/old-windows-partition-cleaner/releases/latest</Additional_Download_URL_1>
       <Additional_Download_URL_2>https://oldwincleaner-ads.vercel.app</Additional_Download_URL_2>
     </Download_URLs>

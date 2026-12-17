@@ -83,6 +83,42 @@ foreach ($artifact in @($setupPath, $zipPath, $exePath)) {
 }
 Set-Content -Path $sumPath -Value $sumLines -Encoding UTF8
 
+# Auto-sync version & installer file sizes across Vercel site files and PAD XML
+$siteDir = Join-Path $PSScriptRoot 'vercel-ads'
+if (Test-Path $siteDir) {
+    $cfgJs = Join-Path $siteDir 'api\config.js'
+    if (Test-Path $cfgJs) {
+        $cText = Get-Content $cfgJs -Raw -Encoding UTF8
+        $cUpdated = [regex]::Replace($cText, 'process\.env\.APP_VERSION \|\| "[0-9]+\.[0-9]+\.[0-9]+"', ('process.env.APP_VERSION || "' + $ver + '"'))
+        if ($cUpdated -ne $cText) { [System.IO.File]::WriteAllText($cfgJs, $cUpdated, (New-Object System.Text.UTF8Encoding($false))) }
+    }
+    Get-ChildItem $siteDir -Filter '*.html' | ForEach-Object {
+        $hText = Get-Content $_.FullName -Raw -Encoding UTF8
+        $hUpdated = [regex]::Replace($hText, 'v[0-9]+\.[0-9]+\.[0-9]+', ('v' + $ver))
+        if ($hUpdated -ne $hText) { [System.IO.File]::WriteAllText($_.FullName, $hUpdated, (New-Object System.Text.UTF8Encoding($false))) }
+    }
+}
+
+$padPath = Join-Path $PSScriptRoot 'publishing\pad.xml'
+if (Test-Path $padPath) {
+    $setupBytes = (Get-Item $setupPath).Length
+    $setupKB = [int][Math]::Round($setupBytes / 1024.0)
+    $setupMB = [Math]::Round($setupBytes / 1048576.0, 2).ToString('0.00', [System.Globalization.CultureInfo]::InvariantCulture)
+    $now = Get-Date
+    $pText = Get-Content $padPath -Raw -Encoding UTF8
+    $pText = [regex]::Replace($pText, '<Program_Version>[^<]+</Program_Version>', "<Program_Version>$ver</Program_Version>")
+    $pText = [regex]::Replace($pText, '<Program_Release_Month>[^<]+</Program_Release_Month>', ('<Program_Release_Month>' + $now.ToString('MM') + '</Program_Release_Month>'))
+    $pText = [regex]::Replace($pText, '<Program_Release_Day>[^<]+</Program_Release_Day>', ('<Program_Release_Day>' + $now.ToString('dd') + '</Program_Release_Day>'))
+    $pText = [regex]::Replace($pText, '<Program_Release_Year>[^<]+</Program_Release_Year>', ('<Program_Release_Year>' + $now.ToString('yyyy') + '</Program_Release_Year>'))
+    $pText = [regex]::Replace($pText, '<File_Size_Bytes>[^<]+</File_Size_Bytes>', "<File_Size_Bytes>$setupBytes</File_Size_Bytes>")
+    $pText = [regex]::Replace($pText, '<File_Size_K>[^<]+</File_Size_K>', "<File_Size_K>$setupKB</File_Size_K>")
+    $pText = [regex]::Replace($pText, '<File_Size_MB>[^<]+</File_Size_MB>', "<File_Size_MB>$setupMB</File_Size_MB>")
+    $pText = [regex]::Replace($pText, '/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/', "/releases/download/v$ver/")
+    $pText = [regex]::Replace($pText, 'OldWinCleaner_Setup_v[0-9]+\.[0-9]+\.[0-9]+\.exe', "OldWinCleaner_Setup_v$ver.exe")
+    $pText = [regex]::Replace($pText, 'OldWinCleaner_Portable_v[0-9]+\.[0-9]+\.[0-9]+\.zip', "OldWinCleaner_Portable_v$ver.zip")
+    [System.IO.File]::WriteAllText($padPath, $pText, (New-Object System.Text.UTF8Encoding($false)))
+}
+
 Get-Item $setupPath | Select-Object FullName, Length, LastWriteTime, @{n='FileVersion';e={$_.VersionInfo.FileVersion}}
 Get-Item $zipPath | Select-Object FullName, Length, LastWriteTime
 Get-Item $sumPath | Select-Object FullName, Length, LastWriteTime
